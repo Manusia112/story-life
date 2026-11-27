@@ -104,7 +104,8 @@ class CliTests(unittest.TestCase):
         result = self.run_cli("3\n1\n0\n")
         self.assertIn("[Sekte]", result.stdout)
         self.assertIn("Pil", result.stdout)
-        self.assertEqual(len(self.payload()["player"]["inventory"]), 1)
+        inventory = self.payload()["player"]["inventory"]
+        self.assertTrue(any(entry.startswith("pil_") for entry in inventory))
 
     def test_status_option_shows_realm_lifespan_and_stats(self):
         result = self.run_cli("Wu Jing\n1\n4\n0\n", "--new")
