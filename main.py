@@ -1,131 +1,214 @@
-"""Xianxia Life Simulator — CLI entry point.
+"""Xianxia Life Simulator — CLI entry point for Termux.
 
-Text-only by design so it runs on Termux with the standard library alone.
-Every action ends in an autosave, so quitting any time (even by killing the
-process) loses at most the action in flight.
+Menu numbering follows the design brief: [1] Meditasi, [2] Aksi Bebas, [3] Umur+,
+[4] Status, [0] Keluar. Every action autosaves, so killing the process loses at
+most the action in flight.
 """
 
 import os
 import sys
 from pathlib import Path
 
+from xianxia import ui
 from xianxia.game import Game
 from xianxia.rng import Rng
 from xianxia.save import build_payload, character_from_payload, load_game, save_game
-from xianxia.state import STATUS_DEAD, STATUS_INSANE, lifespan, new_character, status_of
+from xianxia.state import lifespan, new_character, qi_per_stage, status_of
 
 SAVE_PATH = Path(os.environ.get("XIANXIA_SAVE") or (Path(__file__).resolve().parent / "save.json"))
 
-WIDTH = 62
+MAIN_MENU = [
+    ("1", "Meditasi", "kumpulkan Qi, sedikit kehilangan kewarasan"),
+    ("2", "Aksi Bebas", "bekerja, belajar, mencari ramuan, latih tubuh"),
+    ("3", "Umur+", "tambah satu tahun, dunia bergerak"),
+    ("4", "Status", "lihat semua statistik dan ranah"),
+    ("0", "Keluar", "simpan dan tinggalkan kehidupan ini"),
+]
 
-MENU = """\
-  1) Meditasi          (+Qi, -Health)
-  2) Latih Tubuh       (+Strength, -Health)
-  3) Baca Gulungan     (+Intelligence)
-  4) Bersosialisasi    (+Charisma, +Sanity)
-  5) Bekerja           (+Batu Spiritual, -Health)
-  6) Telan Pil         (-30 Batu Spiritual, +Sanity, +Health)
-  7) Coba Breakthrough (butuh Qi, berisiko)
-  8) Umur +1 Tahun
-  9) Simpan & Keluar
-"""
+FREE_MENU = [
+    ("1", "Bekerja", "+Batu Spiritual, -Health"),
+    ("2", "Belajar", "+Intelligence"),
+    ("3", "Mencari Ramuan", "event acak: rezeki atau luka"),
+    ("4", "Latih Tubuh", "+Strength, -Health"),
+    ("0", "Kembali", "ke menu utama"),
+]
 
-ACTIONS = {
-    "1": "meditate",
-    "2": "train_body",
-    "3": "study",
-    "4": "socialize",
-    "5": "work",
-    "6": "take_pill",
-    "7": "breakthrough",
-    "8": "age_up",
-}
+FREE_ACTIONS = {"1": "work", "2": "study", "3": "forage", "4": "train_body"}
 
 
-def rule(char="─"):
-    return char * WIDTH
+def prompt(label):
+    print()
+    print(ui.paint("  %s > " % label, ui.BRIGHT_CYAN), end="")
+    try:
+        return input().strip()
+    except (EOFError, KeyboardInterrupt):
+        return None
 
 
 def header(character):
     print()
-    print(rule("═"))
-    print("  %s  ·  %d tahun  ·  %s" % (character.name, character.age, character.realm_label()))
-    print("  Root: %s %s (x%.1f kultivasi)" % (
-        character.root_quality, character.root_element, character.cultivation_multiplier()
-    ))
-    print("  Lokasi: %s" % character.location)
-    print(rule("═"))
-
-
-def stats_block(character):
-    s = character.stats
+    print(ui.separator(heavy=True))
+    print(
+        "  %s %s %d tahun %s %s"
+        % (
+            ui.paint(character.name, ui.BOLD + ui.BRIGHT_CYAN),
+            ui.paint(ui.DOT, ui.DIM),
+            character.age,
+            ui.paint(ui.DOT, ui.DIM),
+            ui.paint(character.realm_label(), ui.BRIGHT_YELLOW),
+        )
+    )
+    print(
+        "  Root %s %s %s %s"
+        % (
+            ui.paint(character.root_quality, ui.BRIGHT_YELLOW),
+            ui.paint(character.root_element, ui.BRIGHT_YELLOW),
+            ui.paint(ui.DOT, ui.DIM),
+            ui.paint(character.location, ui.DIM),
+        )
+    )
+    print(ui.separator(heavy=True))
+    ui.print_lines(ui.stats_lines(character))
     limit = lifespan(character)
-    print("  Health %-4d/%-4d  Qi %-5d/%-5d  Sanity %d" % (s.health, s.max_health, s.qi, s.max_qi, s.sanity))
-    print("  STR %-4d INT %-4d CHA %-4d  Batu Spiritual %d" % (
-        s.strength, s.intelligence, s.charisma, s.wealth
-    ))
-    print("  Lifespan ranah: %d tahun%s" % (limit, "" if character.age <= limit else "  (TERLAMPAUI)"))
+    over = character.age > limit
+    print(
+        "  %s %d tahun %s butuh %d Qi/lapis%s"
+        % (
+            ui.paint("Lifespan", ui.DIM),
+            limit,
+            ui.paint(ui.DOT, ui.DIM),
+            qi_per_stage(character),
+            "  " + ui.paint("UMUR TERLAMPAUI", ui.BRIGHT_RED) if over else "",
+        )
+    )
+    if character.inventory:
+        print("  %s %s" % (ui.paint("Inventaris", ui.DIM), ", ".join(character.inventory)))
+    print(ui.separator())
+
+
+def show_menu(entries):
     print()
+    for key, label, hint in entries:
+        print("  %s %-15s %s" % (ui.paint("[%s]" % key, ui.BRIGHT_CYAN), label, ui.paint(hint, ui.DIM)))
+    print()
+
+
+def show_log(lines):
+    for line in lines:
+        if line.startswith("[Event]"):
+            ui.print_event_banner()
+            ui.print_prose(line[len("[Event] "):])
+        elif line.startswith("[Sistem]"):
+            ui.print_notification(line)
+        else:
+            print("  " + line)
+
+
+def run_event(game):
+    event = game.pending_event
+    if event is None:
+        return
+    print()
+    print(ui.paint("  Apa yang kau lakukan?", ui.BRIGHT_YELLOW))
+    for index, choice in enumerate(event["choices"], start=1):
+        print("  %s %s" % (ui.paint("[%d]" % index, ui.BRIGHT_CYAN), choice["label"]))
+    answer = prompt("Pilihan") or "1"
+    index = 0
+    if answer.isdigit() and 1 <= int(answer) <= len(event["choices"]):
+        index = int(answer) - 1
+    show_log(game.resolve_event(event["choices"][index]["key"]))
+
+
+def offer_breakthrough(game):
+    if not game.pending_breakthrough():
+        return
+    print()
+    print(ui.paint("  Qi-mu sudah memenuhi syarat untuk menembus ranah berikutnya.", ui.BRIGHT_YELLOW))
+    answer = prompt("Coba breakthrough? [y/N]")
+    if answer and answer.lower().startswith("y"):
+        show_log(game.attempt_breakthrough())
 
 
 def game_over_screen(character):
-    header(character)
-    stats_block(character)
-    status = status_of(character)
-    if status == STATUS_DEAD:
-        print("  Tubuh itu telah dingin. Nama %s akan terlupakan sebelum musim berganti." % character.name)
-        print("  Kau bertahan hingga %d tahun, di %s." % (character.age, character.realm_label()))
-    elif status == STATUS_INSANE:
-        print("  Kau masih bernapas, tapi matamu menatap sesuatu yang tidak ada di ruangan ini.")
-        print("  Di usia %d, %s berakhir bukan dengan kematian, melainkan dengan tawa." % (
-            character.age, character.name
-        ))
     print()
-    print(rule())
-    print("  Jalankan `python3 main.py --new` untuk memulai kehidupan baru.")
+    print(ui.separator(heavy=True))
+    if status_of(character) == "dead":
+        print(ui.paint("  TUBUH INI TELAH DINGIN", ui.BRIGHT_RED))
+        print()
+        text = (
+            "Nama %s akan terlupakan sebelum musim berganti. Kau bertahan hingga %d tahun, "
+            "berhenti di %s." % (character.name, character.age, character.realm_label())
+        )
+    else:
+        print(ui.paint("  KEWARASAN TELAH PATAH", ui.MAGENTA))
+        print()
+        text = (
+            "Kau masih bernapas, tapi matamu menatap sesuatu yang tidak ada di ruangan ini. "
+            "Di usia %d, %s berakhir bukan dengan kematian, melainkan dengan tawa."
+            % (character.age, character.name)
+        )
+    for line in ui.wrap(text):
+        print(line)
+    print(ui.separator())
+    print("  Mulai lagi: %s" % ui.paint("python3 main.py --new", ui.BRIGHT_CYAN))
+    print()
 
 
-def describe_character(character):
+def describe_new_character(character):
     print()
-    print(rule("═"))
-    print("  Kehidupan baru dimulai.")
-    print(rule("═"))
-    print("  Nama     : %s (%s)" % (character.name, character.gender))
-    print("  Latar    : %s" % character.background)
-    print("  Lokasi   : %s" % character.location)
-    print("  Root     : %s %s" % (character.root_quality, character.root_element))
-    print("  Ranah    : %s" % character.realm_label())
+    print(ui.separator(heavy=True))
+    print(ui.paint("  KEHIDUPAN BARU DIMULAI", ui.BRIGHT_CYAN))
+    print(ui.separator(heavy=True))
+    print("  Nama    : %s (%s)" % (character.name, character.gender))
+    print("  Latar   : %s" % character.background)
+    print("  Lokasi  : %s" % character.location)
+    print("  Root    : %s %s" % (character.root_quality, character.root_element))
+    print("  Ranah   : %s" % character.realm_label())
+    print("  Meditasi: +%d Qi per sesi" % character.meditation_gain())
     if character.root_quality in ("Langit", "Chaos"):
         print()
-        print("  Sesuatu dalam darahmu berdenyut lebih keras dari yang seharusnya.")
-        print("  Langit-langit kamar terasa terlalu rendah untuk tubuh seperti ini.")
+        text = (
+            "Sesuatu dalam darahmu berdenyut lebih keras dari yang seharusnya. Langit-langit "
+            "kamar terasa terlalu rendah untuk tubuh seperti ini."
+        )
+        for line in ui.wrap(text):
+            print(ui.paint(line, ui.BRIGHT_YELLOW))
     print()
 
 
-def create_new(save_path):
-    name = input("  Nama karakter: ").strip() or "Tanpa Nama"
-    print()
-    print("  Pilih latar belakang:")
-    print("   1) Murid Sekte Azure Cloud — teknik dasar, jatah pil, tapi terikat aturan")
-    print("   2) Gelandang dari Desa Fajar — bebas, tanpa jaring pengaman")
-    pick = input("  > ").strip()
-    background = "Sect Disciple" if pick == "1" else "Rogue Cultivator"
-
-    seed = "%s:%d" % (name, int.from_bytes(__import__("os").urandom(4), "big"))
-    rng = Rng(seed)
-    character = new_character(name, background, rng)
-    describe_character(character)
-
-    payload = build_payload(character, [], 1)
-    payload["meta"] = {"seed": seed, "rng_counter": rng.counter}
-    save_game(payload, save_path)
-    return character, rng
-
-
-def _payload_with_meta(game):
+def payload_with_meta(game):
     payload = build_payload(game.character, game.history, game.world_year)
     payload["meta"] = {"seed": game.rng.seed, "rng_counter": game.rng.counter}
     return payload
+
+
+def save_now(game):
+    save_game(payload_with_meta(game), game.save_path)
+
+
+def create_new(save_path):
+    name = prompt("Nama karakter") or "Tanpa Nama"
+    print()
+    print("  Pilih latar belakang:")
+    print(
+        "   %s Murid Sekte Azure Cloud %s"
+        % (ui.paint("[1]", ui.BRIGHT_CYAN), ui.paint("teknik dasar, terikat aturan", ui.DIM))
+    )
+    print(
+        "   %s Gelandang Desa Fajar  %s"
+        % (ui.paint("[2]", ui.BRIGHT_CYAN), ui.paint("bebas, tanpa jaring pengaman", ui.DIM))
+    )
+    pick = prompt("Pilihan")
+    background = "Sect Disciple" if pick == "1" else "Rogue Cultivator"
+
+    seed = "%s:%d" % (name, int.from_bytes(os.urandom(4), "big"))
+    rng = Rng(seed)
+    character = new_character(name, background, rng)
+    describe_new_character(character)
+
+    game = Game(character, rng, save_path)
+    save_now(game)
+    return game
 
 
 def load_existing(save_path):
@@ -139,44 +222,82 @@ def load_existing(save_path):
     return Game(character, rng, save_path, payload.get("history") or [], world_year)
 
 
-def main(argv):
-    if "--new" in argv and SAVE_PATH.exists():
-        SAVE_PATH.unlink()
+def run_free_menu(game):
+    while True:
+        ui.clear_screen()
+        header(game.character)
+        print(ui.paint("  AKSI BEBAS", ui.BOLD + ui.BRIGHT_CYAN))
+        show_menu(FREE_MENU)
+        choice = prompt("Aksi")
 
-    game = None if "--new" in argv or not SAVE_PATH.exists() else load_existing(SAVE_PATH)
+        if choice is None or choice == "0":
+            return
+        action = FREE_ACTIONS.get(choice)
+        if action is None:
+            print()
+            print("  %s Pilihan tidak dikenal." % ui.paint("[Sistem]", ui.BRIGHT_CYAN))
+            continue
+
+        show_log(game.do_action(action))
+        if game.pending_event:
+            run_event(game)
+        offer_breakthrough(game)
+        if status_of(game.character) != "alive":
+            return
+
+
+def runs(save_path, force_new):
+    if force_new and save_path.exists():
+        save_path.unlink()
+    game = None if force_new else load_existing(save_path)
     if game is None:
-        character, rng = create_new(SAVE_PATH)
-        game = Game(character, rng, SAVE_PATH)
+        game = create_new(save_path)
 
     while True:
+        ui.clear_screen()
         header(game.character)
-        stats_block(game.character)
 
         if status_of(game.character) != "alive":
             game_over_screen(game.character)
             return 0
 
-        print(MENU)
-        try:
-            choice = input("  > ").strip()
-        except (EOFError, KeyboardInterrupt):
-            print("\n  [Sistem] Permainan disimpan. Sampai jumpa.")
-            save_game(_payload_with_meta(game), game.save_path)
+        show_menu(MAIN_MENU)
+        choice = prompt("Menu")
+
+        if choice is None or choice == "0":
+            save_now(game)
+            print()
+            print("  %s Progres tersimpan di %s" % (ui.paint("[Sistem]", ui.BRIGHT_CYAN), game.save_path))
             return 0
 
-        if choice == "9":
-            print("  [Sistem] Progres tersimpan di %s" % SAVE_PATH)
-            return 0
-
-        action = ACTIONS.get(choice)
-        if action is None:
-            print("  [Sistem] Pilihan tidak dikenal.")
+        if choice == "4":
+            ui.print_status_screen(game.character, lifespan(game.character), qi_per_stage(game.character))
+            input("  Tekan Enter untuk kembali. ")
             continue
 
-        for line in game.do_action(action):
-            print("  " + line)
+        if choice == "2":
+            run_free_menu(game)
+            continue
 
-        save_game(_payload_with_meta(game), game.save_path)
+        action = {"1": "meditate", "3": "age_up"}.get(choice)
+        if action is None:
+            print()
+            print("  %s Pilihan tidak dikenal." % ui.paint("[Sistem]", ui.BRIGHT_CYAN))
+            continue
+
+        show_log(game.do_action(action))
+        if game.pending_event:
+            run_event(game)
+        offer_breakthrough(game)
+
+        if status_of(game.character) != "alive":
+            ui.clear_screen()
+            game_over_screen(game.character)
+            return 0
+
+
+def main(argv):
+    return runs(SAVE_PATH, "--new" in argv)
 
 
 if __name__ == "__main__":

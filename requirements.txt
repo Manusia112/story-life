@@ -1,0 +1,3 @@
+# Opsional: game berjalan penuh tanpa dependensi ini.
+# Pasang hanya kalau ingin warna/pembungkusan teks yang lebih halus.
+rich>=13.0

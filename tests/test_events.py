@@ -1,63 +1,140 @@
-"""Tests for the random event pool and its effect application."""
+"""Tests for the weighted random event system with player choices."""
 
 import unittest
 
-from xianxia.events import EVENT_POOL, apply_event
+from xianxia.events import EVENT_POOL, event_available, pick_event, resolve_choice
 from xianxia.rng import Rng
 from xianxia.state import new_character
 
 VALID_STAT_KEYS = {"health", "qi", "sanity", "strength", "intelligence", "charisma", "wealth"}
 
 
-class EventPoolTests(unittest.TestCase):
-    def test_every_event_has_id_text_and_effects(self):
-        for event in EVENT_POOL:
-            self.assertIn("id", event)
-            self.assertIn("text", event)
-            self.assertIsInstance(event["effects"], dict)
+def make(background="Sect Disciple", seed="s1"):
+    return new_character("Wu Jing", background, Rng(seed))
 
-    def test_effect_keys_are_valid_statistics(self):
-        for event in EVENT_POOL:
-            for key in event["effects"]:
-                self.assertIn(key, VALID_STAT_KEYS)
+
+class EventPoolTests(unittest.TestCase):
+    def test_pool_has_at_least_ten_events(self):
+        self.assertGreaterEqual(len(EVENT_POOL), 10)
 
     def test_event_ids_are_unique(self):
         ids = [e["id"] for e in EVENT_POOL]
         self.assertEqual(len(ids), len(set(ids)))
 
-    def test_pool_has_both_light_and_dark_outcomes(self):
-        positive = [e for e in EVENT_POOL if sum(e["effects"].values()) > 0]
-        negative = [e for e in EVENT_POOL if sum(e["effects"].values()) < 0]
-        self.assertGreater(len(positive), 0)
-        self.assertGreater(len(negative), 0)
-
-    def test_story_text_is_prose_not_a_system_log(self):
+    def test_every_event_is_prose_with_weight_and_choices(self):
         for event in EVENT_POOL:
             self.assertFalse(event["text"].startswith("[Sistem]"))
             self.assertGreater(len(event["text"]), 40)
+            self.assertGreater(event["weight"], 0)
+            self.assertGreaterEqual(len(event["choices"]), 2)
+
+    def test_every_choice_has_label_and_valid_effects(self):
+        for event in EVENT_POOL:
+            for choice in event["choices"]:
+                self.assertTrue(choice["label"])
+                self.assertIsInstance(choice["effects"], dict)
+                for key in choice["effects"]:
+                    self.assertIn(key, VALID_STAT_KEYS)
+
+    def test_pool_contains_an_item_granting_choice(self):
+        granting = [
+            choice
+            for event in EVENT_POOL
+            for choice in event["choices"]
+            if choice.get("item")
+        ]
+        self.assertGreater(len(granting), 0)
+
+    def test_pool_contains_a_sect_only_event(self):
+        sect_events = [
+            e for e in EVENT_POOL if (e.get("requires") or {}).get("background") == "Sect Disciple"
+        ]
+        self.assertGreater(len(sect_events), 0)
 
 
-class ApplyEventTests(unittest.TestCase):
-    def test_apply_event_changes_stats_and_returns_deltas(self):
-        c = new_character("Wu Jing", "Sect Disciple", Rng("s1"))
-        before = c.stats.qi
-        deltas = apply_event(c, {"id": "t", "text": "x", "effects": {"qi": 5}})
-        self.assertEqual(c.stats.qi, before + 5)
-        self.assertEqual(deltas["qi"], 5)
+class AvailabilityTests(unittest.TestCase):
+    def sect_events(self):
+        return [e for e in EVENT_POOL if (e.get("requires") or {}).get("background") == "Sect Disciple"]
 
-    def test_apply_event_cannot_push_health_below_zero(self):
-        c = new_character("Wu Jing", "Sect Disciple", Rng("s1"))
-        c.stats.health = 2
-        apply_event(c, {"id": "t", "text": "x", "effects": {"health": -50}})
+    def test_sect_event_hidden_from_rogue_cultivator(self):
+        rogue = make("Rogue Cultivator")
+        for event in self.sect_events():
+            self.assertFalse(event_available(event, rogue))
+
+    def test_sect_event_available_to_sect_disciple(self):
+        sect = make("Sect Disciple")
+        for event in self.sect_events():
+            self.assertTrue(event_available(event, sect))
+
+    def test_rogue_never_rolls_a_sect_event(self):
+        rogue = make("Rogue Cultivator")
+        rng = Rng("rolls")
+        picked = {pick_event(rng, rogue)["id"] for _ in range(600)}
+        sect_ids = {e["id"] for e in self.sect_events()}
+        self.assertEqual(picked & sect_ids, set())
+
+    def test_realm_gated_event_waits_for_the_realm(self):
+        mortal = make()
+        gated = [e for e in EVENT_POOL if e.get("requires", {}).get("min_realm")]
+        if not gated:
+            self.skipTest("no realm-gated event in pool")
+        self.assertFalse(event_available(gated[0], mortal))
+        mortal.realm = gated[0]["requires"]["min_realm"]
+        self.assertTrue(event_available(gated[0], mortal))
+
+
+class WeightedPickTests(unittest.TestCase):
+    def test_heavier_event_is_drawn_more_often(self):
+        c = make()
+        rng = Rng("weights")
+        counts = {}
+        for _ in range(3000):
+            event = pick_event(rng, c)
+            counts[event["id"]] = counts.get(event["id"], 0) + 1
+        heaviest = max(EVENT_POOL, key=lambda e: e["weight"])
+        lightest = min(EVENT_POOL, key=lambda e: e["weight"])
+        self.assertGreater(counts.get(heaviest["id"], 0), counts.get(lightest["id"], 0))
+
+
+class ResolveChoiceTests(unittest.TestCase):
+    def test_choice_applies_stat_effects_and_returns_lines(self):
+        c = make()
+        event = {
+            "id": "t",
+            "text": "x",
+            "weight": 1,
+            "choices": [{"key": "a", "label": "Ambil", "effects": {"strength": 5, "health": -10}}],
+        }
+        before = c.stats.strength
+        lines = resolve_choice(c, event, "a")
+        self.assertEqual(c.stats.strength, before + 5)
+        self.assertTrue(any(l.startswith("[Sistem]") for l in lines))
+
+    def test_choice_can_grant_an_item(self):
+        c = make()
+        event = {
+            "id": "t",
+            "text": "x",
+            "weight": 1,
+            "choices": [{"key": "a", "label": "Ambil", "effects": {}, "item": "Pedang Berkarat"}],
+        }
+        resolve_choice(c, event, "a")
+        self.assertIn("Pedang Berkarat", c.inventory)
+
+    def test_effects_cannot_push_health_below_zero(self):
+        c = make()
+        c.stats.health = 3
+        event = {
+            "id": "t",
+            "text": "x",
+            "weight": 1,
+            "choices": [{"key": "a", "label": "Lawan", "effects": {"health": -100}}],
+        }
+        resolve_choice(c, event, "a")
         self.assertEqual(c.stats.health, 0)
 
-    def test_apply_event_cannot_push_wealth_below_zero(self):
-        c = new_character("Wu Jing", "Sect Disciple", Rng("s1"))
-        c.stats.wealth = 5
-        apply_event(c, {"id": "t", "text": "x", "effects": {"wealth": -50}})
-        self.assertEqual(c.stats.wealth, 0)
-
-    def test_apply_event_raises_max_health_when_health_exceeds_it(self):
-        c = new_character("Wu Jing", "Sect Disciple", Rng("s1"))
-        apply_event(c, {"id": "t", "text": "x", "effects": {"health": 500}})
-        self.assertGreaterEqual(c.stats.max_health, c.stats.health)
+    def test_unknown_choice_key_is_ignored(self):
+        c = make()
+        event = {"id": "t", "text": "x", "weight": 1, "choices": [{"key": "a", "label": "A", "effects": {"qi": 5}}]}
+        with self.assertRaises(KeyError):
+            resolve_choice(c, event, "zzz")

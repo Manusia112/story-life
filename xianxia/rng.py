@@ -39,6 +39,20 @@ class Rng:
             raise ValueError("choice() needs a non-empty sequence")
         return items[int(self._draw() * len(items))]
 
+    def weighted(self, items, weights):
+        if len(items) != len(weights):
+            raise ValueError("weighted() needs one weight per item")
+        total = float(sum(weights))
+        if total <= 0:
+            raise ValueError("weighted() needs a positive total weight")
+        roll = self._draw() * total
+        cumulative = 0.0
+        for item, weight in zip(items, weights):
+            cumulative += weight
+            if roll < cumulative:
+                return item
+        return items[-1]
+
     def to_dict(self):
         return {"seed": self.seed, "counter": self.counter}
 

@@ -15,12 +15,12 @@
       "wealth": 20
     },
     "realm": {
-      "name": "mortal",
+      "name": "Fana",
       "stage": 1
     },
     "spiritual_root": {
-      "element": "Air",
-      "grade": "Kuning"
+      "element": "Tanah",
+      "grade": "Palsu"
     },
     "inventory": [],
     "flags": {

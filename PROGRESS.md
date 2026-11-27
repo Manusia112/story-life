@@ -1,38 +1,51 @@
 # PROGRESS — Xianxia Life Simulator
 
-## Status: M1 selesai (60 test hijau)
+## Status: M2 selesai (86 test hijau)
 
 Lokasi: `/root/projects/xianxia_life`
 Jalankan: `python3 main.py --new` (baru) / `python3 main.py` (lanjut)
 
-## Yang sudah jalan (diverifikasi lewat test + run nyata)
+## Yang dikerjakan di M2
 
-| Sistem | Bukti |
+| Permintaan | Bukti nyata |
 |---|---|
-| Kontrak save.json `player`/`world`/`history` | `tests/test_save.py` (8 kunci player, 9 kunci stats) |
-| Autosave atomik tiap aksi | `test_failed_write_leaves_previous_save_intact`, temp+fsync+os.replace |
-| Statistik tanpa cap | `test_strength_has_no_cap` (STR > 100 setelah 60 aksi) |
-| Root spiritual berbobot | 4000 roll: Chaos < Pseudo; pengali 0.6x–5x |
-| Ranah + lifespan bertingkat | Qi Refining 13 lapisan (+20/th), Foundation (+200/stage) |
-| Penuaan melewati lifespan | drain 5 + 2×kelebihan, makin cepat tiap tahun |
-| Breakthrough berisiko | Fana→Qi Refining terbukti di run nyata; gagal = -Sanity/-Health |
-| 16 event acak prosa + ringkasan angka | `test_random_events_fire_during_play`, `[Sistem] +12 Wealth...` |
-| Game over ganda | Health 0 = mati, Sanity 0 = gila, pesan berbeda |
-| CLI end-to-end | `tests/test_cli.py` (5 test, subprocess + stdin nyata) |
+| Kamus ranah: Qi Refining 13 lapis @100 Qi (+20 th), Foundation 3 tahap @1000 (+200), Core Formation 3 tahap @5000 (+500) | `CULTIVATION_REALMS` di `state.py`, `RealmDictionaryTests` (5 test) |
+| Menu utama [1] Meditasi [2] Aksi Bebas [3] Umur+ [4] Status [0] Keluar | `MAIN_MENU` di `main.py`, `test_main_menu_lists_the_five_specified_options` |
+| Umur+ -> umur+1 -> `check_lifespan()` -> event acak | `Game._age_up` + `_trigger_event`; drain 15 + 5x kelebihan tahun |
+| Meditasi berbasis root (Langit +50, Palsu +5), -2 Sanity | `MEDITATION_GAIN`; terukur: Palsu +5, Mistik +25, Langit +50 |
+| Aksi Bebas: Bekerja/Belajar/Mencari Ramuan (+Latih Tubuh) | `FREE_MENU`; Mencari Ramuan selalu memicu event |
+| Tawaran breakthrough saat Qi cukup | `pending_breakthrough()` + prompt `[y/N]` |
+| Gagal = Qi setengah, Health & Sanity turun | terukur: Qi 300 -> 150, Health -8, Sanity -12, lapis tetap |
+| Berhasil = ranah naik, Max Qi & Max Health naik | terukur: Qi Refining Lapis 1, Max Qi 100 -> 200, Max Health 100 -> 120 |
+| Event berbobot >=10, hibrida prosa+pilihan+efek | 14 event di `EVENT_POOL`, `Rng.weighted()`; 3000 roll membuktikan bobot berpengaruh |
+| Event mempertimbangkan background dan ranah | `requires.background` / `requires.min_realm`; 600 roll gelandang = 0 event sekte |
+| UI berwarna (Health merah, Qi biru, Sanity ungu), separator unicode, clear screen | `xianxia/ui.py`; ANSI bawaan, memakai `rich` bila terpasang |
+| README instalasi Termux + dependensi | `README.md`, `requirements.txt` |
+
+## Uji nyata yang dijalankan (bukan klaim)
+
+1. Root Palsu: 20 meditasi -> 100 Qi -> tawaran breakthrough muncul.
+2. Breakthrough gagal (dipaksa) -> Qi 300 turun ke 150, Health dan Sanity turun, ranah tetap Fana.
+3. Root Langit + peluang 100% -> 4 meditasi -> Qi Refining Lapisan 1, Max Qi 200, Max Health 120.
+4. `[4] Status` menampilkan ranah, kebutuhan Qi, lifespan, rantai ranah, inventaris.
+5. Event sekte tidak pernah muncul untuk karakter gelandang (600 roll).
+6. `rich` terpasang -> 86 test tetap hijau tanpa perubahan kode.
 
 ## Perbaikan yang ditemukan saat mengerjakan
 
-1. Karakter mulai di ranah Fana tetapi breakthrough dari Fana ditolak → pemain tidak akan
-   pernah masuk Qi Refining. Ditambah `mortal` ke tabel biaya Qi (30), sekarang Fana →
-   Qi Refining Lapisan 1 bisa dicapai lewat 8–12 meditasi.
-2. Kontrak `player` dibatasi 8 kunci, jadi `background` dipindah ke `flags.background` dan
-   `location` hanya hidup di `world.location`.
+1. M1: karakter mulai di Fana tetapi breakthrough dari Fana ditolak, sehingga kultivasi
+   mustahil. Sekarang biaya Qi dibaca dari kamus ranah dan Fana bisa naik ke Qi Refining.
+2. Kontrak `player` dibatasi 8 kunci, jadi `background` disimpan di `flags.background`
+   dan lokasi hanya hidup di `world.location`.
 3. `save.json` ditulis atomik; kegagalan tulis tidak menghapus save lama.
+4. Save lama berslug (`qi_refining`, `foundation`) dan grade `Pseudo` dimigrasi otomatis
+   lewat `LEGACY_REALM_NAMES` / `LEGACY_ROOT_NAMES`.
 
-## Belum ada (kandidat M2 — tunggu konfirmasi)
+## Belum ada (kandidat M3 — tunggu konfirmasi)
 
-- Event dengan pilihan bercabang (sekarang efek otomatis tanpa pilihan).
-- Fase Roh (Void Refinement, Body Integration, Mahayana) + Fase Abadi.
-- Inventory, jatah pil sekte, aturan sekte, NPC, jurus, pertarungan.
-- Dao/karma Er Gen sebagai statistik tersembunyi yang memengaruhi event.
-- UI web lokal atau pembungkusan jadi APK.
+- Fase Roh (Void Refinement, Body Integration, Mahayana) dan Fase Abadi.
+- Pemakaian item dari inventaris (ramuan, pil) sebagai aksi aktif.
+- Jatah pil sekte bulanan + konsekuensi melanggar aturan sekte.
+- Dao/karma tersembunyi ala Er Gen yang mengubah pool event.
+- NPC, jurus, pertarungan, dan pasar.
+- UI web lokal atau pembungkusan APK.

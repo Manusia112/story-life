@@ -1,46 +1,168 @@
-"""Random event pool and effect application.
+"""Weighted random events with player choices.
 
-Two registers on purpose: `text` is the poetic story beat the player reads,
-while the deltas are reported back as a single gamey `[Sistem]` line so the
-player can see what changed without digging through prose.
+Story text is prose; consequences come back as one `[Sistem]` line with real numbers.
+Events can be gated on background or realm so the pool reads as a world state rather
+than a slot machine.
 """
 
-from xianxia.state import STATUS_ALIVE, status_of
+from xianxia.state import REALM_ORDER, STATUS_ALIVE, status_of
 
 EVENT_POOL = [
     {
-        "id": "golden_light",
+        "id": "rusty_sword",
         "text": (
-            "Angin malam membelai wajahmu. Di kejauhan, cahaya keemasan menyala di puncak gunung. "
-            "Kamu merasakan desakan aneh untuk mendekatinya, seolah sesuatu di sana mengenali darahmu."
+            "Di antara akar-akar tua, sebilah pedang berkarat tertanam seperti nisan. Karatnya tebal, "
+            "tapi kau merasakan sesuatu berdenyut di bawahnya — pelan, sabar, seperti jantung yang "
+            "menunggu pemilik berikutnya. Hutan tiba-tiba terasa lebih sepi."
         ),
-        "effects": {"qi": 8, "sanity": -2},
+        "weight": 12,
+        "choices": [
+            {
+                "key": "ambil",
+                "label": "Ambil pedang itu",
+                "effects": {"strength": 2, "sanity": -3},
+                "item": "Pedang Berkarat",
+            },
+            {"key": "biarkan", "label": "Biarkan, hormati yang mati", "effects": {"sanity": 1}},
+        ],
     },
     {
-        "id": "old_beggar",
+        "id": "arrogant_senior",
         "text": (
-            "Seorang pengemis tua menahan langkahmu di jalan berbatu. Matanya buta, tapi ia menyebut "
-            "namamu dengan tepat. 'Kau membawa tulang yang salah, anak muda,' bisiknya, lalu menekan "
-            "sebuah batu spiritual hangat ke telapak tanganmu dan menghilang di tikungan."
+            "Seorang senior sekte berjubah putih menghadangmu di jalan batu. 'Kau ini siapa sampai berani "
+            "melintas tanpa menunduk?' Ucapannya datar, tapi qi di sekitarnya berdesir seperti air "
+            "mendidih. Orang-orang di sekitar mulai memperlambat langkah."
         ),
-        "effects": {"wealth": 12, "sanity": -3, "intelligence": 1},
+        "weight": 10,
+        "choices": [
+            {"key": "lawan", "label": "Lawan dia", "effects": {"health": -10, "strength": 5}},
+            {"key": "hindar", "label": "Menunduk dan menghindar", "effects": {"charisma": -5, "sanity": -2}},
+        ],
     },
     {
-        "id": "beast_howl",
+        "id": "medicine_garden",
         "text": (
-            "Auman sesuatu yang bukan binatang mana pun merobek keheningan hutan. Pepohonan berhenti "
-            "bergerak, seakan ikut menahan napas. Saat kau berlari, akar-akar mencoba meraih pergelangan kakimu."
+            "Di balik bebatuan berlumut, sepetak taman tua masih hidup: akar biru gelap melingkar seperti "
+            "ular tidur, daunnya berkilau seperti kaca. Bau manisnya membuat meridianmu bergetar. Tapi "
+            "tanah di sekitarnya berwarna terlalu hitam, dan tidak ada satu pun serangga yang berani mendekat."
         ),
-        "effects": {"health": -12, "sanity": -6, "strength": 2},
+        "weight": 14,
+        "choices": [
+            {
+                "key": "petik",
+                "label": "Petik ramuannya",
+                "effects": {"qi": 20, "health": -5},
+                "item": "Akar Jiwa Beku",
+            },
+            {"key": "amati", "label": "Amati dari jauh, catat polanya", "effects": {"intelligence": 3}},
+        ],
     },
     {
-        "id": "spirit_rain",
+        "id": "star_fall",
         "text": (
-            "Hujan turun bukan sebagai air, melainkan butiran cahaya keperakan. Setiap tetes yang menyentuh "
-            "kulitmu terasa seperti jarum dingin yang menyalakan meridian. Penduduk desa menyebutnya berkah; "
-            "kau menyebutnya kesempatan."
+            "Meteor jatuh di lembah sebelah, meninggalkan luka berwarna ungu di langit. Bau logam menyengat "
+            "sampai ke sini. Besok akan ada seratus kultivator berebut kepingan bintang itu, dan sebagian "
+            "dari mereka tidak akan pulang."
         ),
-        "effects": {"qi": 15, "health": 4},
+        "weight": 8,
+        "choices": [
+            {
+                "key": "kejar",
+                "label": "Berlari ke lokasi jatuh",
+                "effects": {"health": -12, "qi": 25, "strength": 3},
+            },
+            {"key": "menjauh", "label": "Menjauh dari kerumunan itu", "effects": {"sanity": 4}},
+        ],
+    },
+    {
+        "id": "ghost_bride",
+        "text": (
+            "Di tepi sungai berdiri seorang perempuan berjubah pengantin, kerudungnya basah kuyup padahal "
+            "hujan sudah berhenti sejak subuh. Ia tersenyum dan bertanya apakah kau sedang sendirian. "
+            "Air di belakangnya tidak memantulkan apa pun."
+        ),
+        "weight": 7,
+        "choices": [
+            {
+                "key": "jawab",
+                "label": "Jawab dengan tenang",
+                "effects": {"sanity": -12, "charisma": 3, "qi": 8},
+            },
+            {"key": "lari", "label": "Berlari tanpa menoleh", "effects": {"health": -4, "sanity": 2}},
+        ],
+    },
+    {
+        "id": "karma_child",
+        "text": (
+            "Seorang anak terjatuh ke sumur kering. Tidak ada yang menolong; semua orang sibuk menghitung "
+            "untung masing-masing. Tali di pinggir sumur berderit seperti akan putus, dan kau tahu kau "
+            "bisa mati di dasar sana."
+        ),
+        "weight": 11,
+        "choices": [
+            {
+                "key": "tolong",
+                "label": "Turun menolongnya",
+                "effects": {"health": -8, "sanity": 6, "charisma": 4},
+            },
+            {"key": "lewat", "label": "Pura-pura tidak melihat", "effects": {"sanity": -6, "intelligence": 1}},
+        ],
+    },
+    {
+        "id": "sect_patrol",
+        "text": (
+            "Lentera-lentera sekte bergerak di antara pepohonan. Seorang pengawas berhenti di depanmu, "
+            "menyorot wajahmu lama sekali, lalu bertanya apakah kau sudah membayar jatah bulan ini. "
+            "Di belakangnya, dua murid lain mencatat sesuatu di papan kayu."
+        ),
+        "weight": 13,
+        "requires": {"background": "Sect Disciple"},
+        "choices": [
+            {"key": "bayar", "label": "Bayar jatahnya", "effects": {"wealth": -15, "sanity": 2}},
+            {"key": "bohong", "label": "Berbohong soal upeti", "effects": {"sanity": -5, "charisma": 2}},
+        ],
+    },
+    {
+        "id": "elder_gift",
+        "text": (
+            "Seorang sesepuh sekte melewatimu di koridor, berhenti, lalu menaruh sebuah botol porselen "
+            "kecil di tanganmu tanpa berkata apa pun. Di dalamnya, satu pil putih susu berputar pelan "
+            "mengikuti napasmu."
+        ),
+        "weight": 6,
+        "requires": {"background": "Sect Disciple"},
+        "choices": [
+            {
+                "key": "telan",
+                "label": "Telan pil itu sekarang",
+                "effects": {"qi": 30, "health": 10, "sanity": 3},
+                "item": "Pil Putih Sesepuh",
+            },
+            {
+                "key": "simpan",
+                "label": "Simpan untuk nanti",
+                "effects": {"sanity": 2},
+                "item": "Pil Putih Sesepuh",
+            },
+        ],
+    },
+    {
+        "id": "rogue_hunter",
+        "text": (
+            "Seorang pemburu gelandang menawarkan hasil buruannya: kelinci aneh bermata tiga, masih hangat. "
+            "'Setengah harga,' katanya, 'asal kau tidak tanya dari mana asalnya.' Bau darahnya membuat "
+            "perutmu mual dan tenggorokanmu kering."
+        ),
+        "weight": 9,
+        "requires": {"background": "Rogue Cultivator"},
+        "choices": [
+            {
+                "key": "beli",
+                "label": "Beli dan makan",
+                "effects": {"wealth": -10, "health": 15, "sanity": -4},
+            },
+            {"key": "tolak", "label": "Tolak dengan sopan", "effects": {"sanity": 1}},
+        ],
     },
     {
         "id": "market_brawl",
@@ -48,7 +170,15 @@ EVENT_POOL = [
             "Di pasar batu, seorang kultivator berjubah merah menampar pedagang tua hingga tersungkur. "
             "Kerumunan menunduk, pura-pura buta. Kau bisa lewat, atau kau bisa membuat pilihan yang mahal."
         ),
-        "effects": {"health": -8, "charisma": 3, "sanity": 2},
+        "weight": 10,
+        "choices": [
+            {
+                "key": "bela",
+                "label": "Bela pedagang itu",
+                "effects": {"health": -14, "charisma": 5, "sanity": 3},
+            },
+            {"key": "lewat", "label": "Lewat begitu saja", "effects": {"sanity": -4, "wealth": 5}},
+        ],
     },
     {
         "id": "dao_whisper",
@@ -57,99 +187,96 @@ EVENT_POOL = [
             "yang tidak berasal dari dunia ini. Untuk sesaat, kau memahami mengapa sungai memilih mengalir "
             "ke bawah, dan pemahaman itu membuatmu takut."
         ),
-        "effects": {"intelligence": 3, "qi": 6, "sanity": -5},
+        "weight": 9,
+        "choices": [
+            {
+                "key": "dalami",
+                "label": "Kejar pemahaman itu",
+                "effects": {"intelligence": 4, "qi": 15, "sanity": -10},
+            },
+            {"key": "lepaskan", "label": "Lepaskan dan kembalikan napas", "effects": {"sanity": 5}},
+        ],
     },
     {
         "id": "corpse_loot",
         "text": (
             "Mayat itu masih hangat. Jubahnya compang-camping, tapi cincin di jarinya berpendar samar. "
-            "Di dunia kultivasi, menghormati orang mati adalah kemewahan yang tak semua orang mampu bayar."
+            "Di dunia kultivasi, menghormati orang mati adalah kemewahan yang tidak semua orang mampu bayar."
         ),
-        "effects": {"wealth": 25, "sanity": -8},
-    },
-    {
-        "id": "sect_patrol",
-        "text": (
-            "Lentera-lentera sekte bergerak di antara pepohonan. Seorang pengawas berhenti di depannya, "
-            "menyorot wajahmu lama sekali, lalu bertanya apakah kau sudah membayar jatah bulan ini."
-        ),
-        "effects": {"wealth": -15, "sanity": -3, "charisma": 1},
-    },
-    {
-        "id": "star_fall",
-        "text": (
-            "Meteor jatuh di lembah sebelah, meninggalkan garis luka berwarna ungu di langit. Bau logam "
-            "menyengat sampai ke sini. Besok akan ada seratus kultivator berebut kepingan bintang itu, "
-            "dan sebagian dari mereka tidak akan pulang."
-        ),
-        "effects": {"qi": 10, "strength": 2, "health": -5},
-    },
-    {
-        "id": "quiet_night",
-        "text": (
-            "Tidak ada yang terjadi malam ini. Hanya api kecil, angin yang lembut, dan rasa syukur yang "
-            "aneh di dadamu. Kau menghabiskan waktu lebih lama dari biasanya untuk sekadar bernapas."
-        ),
-        "effects": {"sanity": 8, "health": 3},
-    },
-    {
-        "id": "ghost_bride",
-        "text": (
-            "Di tepi sungai berdiri seorang perempuan berjubah pengantin, kerudungnya basah kuyup padahal "
-            "hujan sudah berhenti sejak subuh. Ia tersenyum dan bertanya apakah kau sedang sendirian."
-        ),
-        "effects": {"sanity": -14, "qi": 5, "charisma": 2},
-    },
-    {
-        "id": "herb_find",
-        "text": (
-            "Di balik batu berlumut, sebuah akar berdaging warna biru gelap tumbuh melingkar seperti ular tidur. "
-            "Kau mengenali bentuknya dari buku tua di perpustakaan sekte: Akar Jiwa Beku, umur tiga ratus tahun."
-        ),
-        "effects": {"wealth": 18, "intelligence": 2, "qi": 4},
+        "weight": 10,
+        "choices": [
+            {
+                "key": "ambil",
+                "label": "Ambil cincinnya",
+                "effects": {"wealth": 25, "sanity": -8},
+                "item": "Cincin Berpendar",
+            },
+            {"key": "kubur", "label": "Kuburkan dia dengan layak", "effects": {"sanity": 5, "charisma": 2}},
+        ],
     },
     {
         "id": "duel_challenge",
         "text": (
-            "Seorang pemuda berjubah hijau menghadang jalanmu dan melempar kain ke tanah. 'Kau yang disebut-sebut "
-            "itu?' Ia tidak menunggu jawaban. Pedangnya sudah setengah tercabut."
+            "Seorang pemuda berjubah hijau menghadang jalanmu dan melempar kain ke tanah. 'Kau yang "
+            "disebut-sebut itu?' Ia tidak menunggu jawaban. Pedangnya sudah setengah tercabut."
         ),
-        "effects": {"health": -18, "strength": 4, "charisma": 2},
-    },
-    {
-        "id": "elder_gift",
-        "text": (
-            "Seorang sesepuh sekte melewatimu di koridor, berhenti, lalu menaruh sebuah botol porselen kecil "
-            "di tanganmu tanpa berkata apa pun. Di dalamnya, satu pil berwarna putih susu berputar pelan."
-        ),
-        "effects": {"qi": 20, "sanity": 4},
-    },
-    {
-        "id": "karma_debt",
-        "text": (
-            "Kau melihat anak kecil terjatuh ke sumur kering. Tidak ada yang menolong, semua orang sibuk "
-            "menghitung untung. Kau turun. Tali itu berderit seperti akan putus, dan kau tahu kau bisa mati di sini."
-        ),
-        "effects": {"health": -6, "sanity": 6, "charisma": 4},
+        "weight": 9,
+        "choices": [
+            {"key": "terima", "label": "Terima tantangannya", "effects": {"health": -18, "strength": 4, "charisma": 2}},
+            {"key": "maaf", "label": "Minta maaf dan mundur", "effects": {"charisma": -4, "sanity": -3}},
+        ],
     },
     {
         "id": "false_dawn",
         "text": (
-            "Langit terang dua kali hari ini. Matahari pertama adalah matahari; yang kedua adalah sesuatu yang "
-            "sangat besar dan sangat jauh, membuka matanya perlahan di balik awan. Kemudian keduanya menghilang."
+            "Langit terang dua kali hari ini. Matahari pertama adalah matahari; yang kedua adalah sesuatu "
+            "yang sangat besar dan sangat jauh, membuka matanya perlahan di balik awan. Kemudian keduanya "
+            "menghilang, dan burung-burung tidak kembali berbunyi."
         ),
-        "effects": {"sanity": -20, "intelligence": 4, "qi": 12},
+        "weight": 3,
+        "requires": {"min_realm": "Core Formation"},
+        "choices": [
+            {
+                "key": "tatap",
+                "label": "Tatap balik",
+                "effects": {"sanity": -25, "intelligence": 6, "qi": 40},
+            },
+            {"key": "tutup", "label": "Tutup mata, jaga napas", "effects": {"sanity": -6, "qi": 10}},
+        ],
     },
 ]
 
 CLAMPED_AT_ZERO = {"health", "qi", "sanity", "strength", "intelligence", "charisma", "wealth"}
 
+REALM_INDEX = {name: index for index, name in enumerate(REALM_ORDER)}
 
-def apply_event(character, event):
+
+def event_available(event, character):
+    requires = event.get("requires") or {}
+    background = requires.get("background")
+    if background and character.background != background:
+        return False
+    min_realm = requires.get("min_realm")
+    if min_realm and REALM_INDEX.get(character.realm, 0) < REALM_INDEX.get(min_realm, 0):
+        return False
+    return True
+
+
+def available_events(character):
+    return [event for event in EVENT_POOL if event_available(event, character)]
+
+
+def pick_event(rng, character):
+    pool = available_events(character)
+    if not pool:
+        raise RuntimeError("no event is available for this character")
+    return rng.weighted(pool, [event["weight"] for event in pool])
+
+
+def _apply_effects(character, effects):
     deltas = {}
-    for key, amount in event.get("effects", {}).items():
-        current = getattr(character.stats, key)
-        updated = current + amount
+    for key, amount in effects.items():
+        updated = getattr(character.stats, key) + amount
         if key in CLAMPED_AT_ZERO:
             updated = max(0, updated)
         setattr(character.stats, key, updated)
@@ -163,20 +290,43 @@ def apply_event(character, event):
     return deltas
 
 
+def apply_event(character, event, effects=None):
+    return _apply_effects(character, effects if effects is not None else event.get("effects", {}))
+
+
 def format_deltas(deltas):
     parts = []
     for key, amount in deltas.items():
         if amount == 0:
             continue
-        label = key.capitalize()
-        parts.append("%+d %s" % (amount, label))
+        parts.append("%+d %s" % (amount, key.capitalize()))
     if not parts:
         return ""
     return "[Sistem] " + ". ".join(parts) + "."
 
 
-def pick_event(rng):
-    return rng.choice(EVENT_POOL)
+def find_choice(event, choice_key):
+    for choice in event["choices"]:
+        if choice["key"] == choice_key:
+            return choice
+    raise KeyError(choice_key)
+
+
+def resolve_choice(character, event, choice_key):
+    choice = find_choice(event, choice_key)
+    deltas = _apply_effects(character, choice.get("effects") or {})
+    lines = []
+    item = choice.get("item")
+    if item:
+        character.inventory.append(item)
+        lines.append("[Sistem] Kau mendapatkan: %s (masuk inventaris)." % item)
+
+    summary = format_deltas(deltas)
+    if summary:
+        lines.append(summary)
+    if not lines:
+        lines.append("[Sistem] Tidak ada yang berubah.")
+    return lines
 
 
 def is_dead(character):
