@@ -22,7 +22,10 @@
       "element": "Tanah",
       "grade": "Palsu"
     },
-    "inventory": [],
+    "inventory": [
+      "pil_pemulih",
+      "pil_qi"
+    ],
     "flags": {
       "background": "Sect Disciple"
     }

@@ -6,6 +6,7 @@ An action never resolves an event on its own. `do_action` may leave a pending ev
 """
 
 from xianxia.events import pick_event, resolve_choice
+from xianxia.items import buy_item, consume_item, item_label
 from xianxia.save import build_payload, save_game
 from xianxia.state import (
     REALM_ORDER,
@@ -20,6 +21,9 @@ from xianxia.state import (
 MEDITATION_SANITY_COST = 2
 EVENT_ACTIONS = {"age_up", "forage"}
 MAX_HISTORY = 60
+
+STIPEND_INTERVAL = 10
+STIPEND_BACKGROUND = "Sect Disciple"
 
 BREAKTHROUGH_GAIN = {"max_qi": 1.5, "max_health": 20}
 FAILED_BREAKTHROUGH_SANITY = 12
@@ -53,6 +57,21 @@ class Game:
             "train_body": self._train_body,
             "age_up": self._age_up,
         }
+
+        if action.startswith("consume:"):
+            for line in consume_item(self.character, action.split(":", 1)[1]):
+                self._emit(line)
+            self._check_end()
+            self._autosave()
+            return self.log
+
+        if action.startswith("buy:"):
+            for line in buy_item(self.character, action.split(":", 1)[1]):
+                self._emit(line)
+            self._check_end()
+            self._autosave()
+            return self.log
+
         handler = handlers.get(action)
         if handler is None:
             return self._emit("[Sistem] Perintah '%s' tidak dikenal." % action)
@@ -68,7 +87,8 @@ class Game:
         event = self.pending_event
         if event is None:
             return self._emit("[Sistem] Tidak ada event yang sedang berjalan.")
-        lines = resolve_choice(self.character, event, choice_key)
+        self.log = []
+        lines = resolve_choice(self.character, event, choice_key, self.rng)
         self.pending_event = None
         for line in lines:
             self._emit(line)
@@ -170,6 +190,16 @@ class Game:
         )
         for line in check_lifespan(self.character):
             self._emit(line)
+        self._pay_sect_stipend()
+
+    def _pay_sect_stipend(self):
+        if self.character.background != STIPEND_BACKGROUND:
+            return
+        if self.character.age % STIPEND_INTERVAL:
+            return
+        pill = self.rng.choice(["pil_pemulih", "pil_qi", "pil_penenang"])
+        self.character.inventory.append(pill)
+        self._emit("[Sekte] Kamu menerima jatah bulanan: %s." % item_label(pill))
 
     def _trigger_event(self):
         event = pick_event(self.rng, self.character)

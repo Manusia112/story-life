@@ -5,6 +5,7 @@ Events can be gated on background or realm so the pool reads as a world state ra
 than a slot machine.
 """
 
+from xianxia.items import add_item, item_label, normalize, random_loot_item
 from xianxia.state import REALM_ORDER, STATUS_ALIVE, status_of
 
 EVENT_POOL = [
@@ -21,7 +22,7 @@ EVENT_POOL = [
                 "key": "ambil",
                 "label": "Ambil pedang itu",
                 "effects": {"strength": 2, "sanity": -3},
-                "item": "Pedang Berkarat",
+                "item": "pedang_berkarat",
             },
             {"key": "biarkan", "label": "Biarkan, hormati yang mati", "effects": {"sanity": 1}},
         ],
@@ -52,7 +53,7 @@ EVENT_POOL = [
                 "key": "petik",
                 "label": "Petik ramuannya",
                 "effects": {"qi": 20, "health": -5},
-                "item": "Akar Jiwa Beku",
+                "item": "akar_jiwa_beku",
             },
             {"key": "amati", "label": "Amati dari jauh, catat polanya", "effects": {"intelligence": 3}},
         ],
@@ -136,13 +137,13 @@ EVENT_POOL = [
                 "key": "telan",
                 "label": "Telan pil itu sekarang",
                 "effects": {"qi": 30, "health": 10, "sanity": 3},
-                "item": "Pil Putih Sesepuh",
+                "item": "pil_putih_sesepuh",
             },
             {
                 "key": "simpan",
                 "label": "Simpan untuk nanti",
                 "effects": {"sanity": 2},
-                "item": "Pil Putih Sesepuh",
+                "item": "pil_putih_sesepuh",
             },
         ],
     },
@@ -209,7 +210,7 @@ EVENT_POOL = [
                 "key": "ambil",
                 "label": "Ambil cincinnya",
                 "effects": {"wealth": 25, "sanity": -8},
-                "item": "Cincin Berpendar",
+                "item": "cincin_berpendar",
             },
             {"key": "kubur", "label": "Kuburkan dia dengan layak", "effects": {"sanity": 5, "charisma": 2}},
         ],
@@ -224,6 +225,43 @@ EVENT_POOL = [
         "choices": [
             {"key": "terima", "label": "Terima tantangannya", "effects": {"health": -18, "strength": 4, "charisma": 2}},
             {"key": "maaf", "label": "Minta maaf dan mundur", "effects": {"charisma": -4, "sanity": -3}},
+        ],
+    },
+    {
+        "id": "sealed_chest",
+        "text": (
+            "Di bawah batu besar, sebuah peti kayu terkubur setengah. Lakban mantra di permukaannya "
+            "sudah retak dan mengelupas, tapi masih terasa hangat saat kau sentuh. Sesuatu di dalamnya "
+            "bergerak setiap kali kau menarik napas."
+        ),
+        "weight": 11,
+        "choices": [
+            {
+                "key": "buka",
+                "label": "Buka petinya",
+                "effects": {"sanity": -3},
+                "grants": "loot",
+            },
+            {"key": "tinggal", "label": "Tinggalkan, terlalu berisiko", "effects": {"sanity": 2}},
+        ],
+    },
+    {
+        "id": "merchant_pill",
+        "text": (
+            "Seorang pedagang tua membuka kotak kayunya sedikit: tiga pil tersusun rapi di atas kain "
+            "merah. 'Harga pas,' katanya tanpa menoleh, 'tidak ada tawar-menawar di jalan seperti ini.' "
+            "Kuda di belakangnya sudah gelisah sejak tadi."
+        ),
+        "weight": 12,
+        "choices": [
+            {
+                "key": "beli",
+                "label": "Beli satu pil (20 Batu Spiritual)",
+                "effects": {"wealth": -20},
+                "grants": "pill",
+                "requires_wealth": 20,
+            },
+            {"key": "lewat", "label": "Lewati pedagang itu", "effects": {}},
         ],
     },
     {
@@ -312,18 +350,34 @@ def find_choice(event, choice_key):
     raise KeyError(choice_key)
 
 
-def resolve_choice(character, event, choice_key):
+def resolve_choice(character, event, choice_key, rng=None):
     choice = find_choice(event, choice_key)
-    deltas = _apply_effects(character, choice.get("effects") or {})
     lines = []
-    item = choice.get("item")
-    if item:
-        character.inventory.append(item)
-        lines.append("[Sistem] Kau mendapatkan: %s (masuk inventaris)." % item)
 
+    required = choice.get("requires_wealth") or 0
+    if required and character.stats.wealth < required:
+        return [
+            "[Sistem] Batu Spiritual tidak cukup (butuh %d, punya %d). Transaksi batal."
+            % (required, character.stats.wealth)
+        ]
+
+    deltas = _apply_effects(character, choice.get("effects") or {})
     summary = format_deltas(deltas)
     if summary:
         lines.append(summary)
+
+    granted = choice.get("grants")
+    if granted == "loot":
+        pick = random_loot_item(rng) if rng is not None else "pil_qi"
+        lines.append(add_item(character, pick))
+    elif granted == "pill":
+        pick = rng.choice(["pil_pemulih", "pil_qi", "pil_penenang"]) if rng is not None else "pil_qi"
+        lines.append(add_item(character, pick))
+
+    item = choice.get("item")
+    if item:
+        lines.append(add_item(character, normalize(item)))
+
     if not lines:
         lines.append("[Sistem] Tidak ada yang berubah.")
     return lines

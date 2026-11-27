@@ -198,9 +198,21 @@ class Character:
             root_element=root.get("element", "Api"),
             root_quality=grade,
             stats=Stats.from_dict(data.get("stats")),
-            inventory=list(data.get("inventory") or []),
+            inventory=_migrate_inventory(data.get("inventory")),
             flags=flags,
         )
+
+
+def _migrate_inventory(raw):
+    """Old saves stored display names ("Pil Qi"); new ones store catalog ids."""
+    from xianxia.items import LEGACY_ITEM_NAMES
+
+    entries = []
+    for entry in raw or []:
+        if not isinstance(entry, str):
+            continue
+        entries.append(LEGACY_ITEM_NAMES.get(entry, entry))
+    return entries
 
 
 def _roll_root(rng):

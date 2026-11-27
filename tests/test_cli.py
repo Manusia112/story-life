@@ -34,6 +34,20 @@ class CliTests(unittest.TestCase):
     def payload(self):
         return json.loads(self.save.read_text(encoding="utf-8"))
 
+    def seed_inventory(self, items, health=None, wealth=None):
+        data = self.payload()
+        data["player"]["inventory"] = list(items)
+        if health is not None:
+            data["player"]["stats"]["health"] = health
+        if wealth is not None:
+            data["player"]["stats"]["wealth"] = wealth
+        self.save.write_text(json.dumps(data), encoding="utf-8")
+
+    def set_age(self, age):
+        data = self.payload()
+        data["player"]["age"] = age
+        self.save.write_text(json.dumps(data), encoding="utf-8")
+
     def test_new_game_creates_save_and_exits_cleanly(self):
         result = self.run_cli("Wu Jing\n1\n0\n", "--new")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -44,8 +58,53 @@ class CliTests(unittest.TestCase):
 
     def test_main_menu_lists_the_five_specified_options(self):
         result = self.run_cli("Wu Jing\n1\n0\n", "--new")
-        for label in ("Meditasi", "Aksi Bebas", "Umur+", "Status", "Keluar"):
+        for label in ("Meditasi", "Aksi Bebas", "Umur+", "Status", "Buka Tas", "Keluar"):
             self.assertIn(label, result.stdout)
+
+    def test_bag_screen_lists_owned_items_and_pill_effects(self):
+        self.run_cli("Wu Jing\n1\n0\n", "--new")
+        self.seed_inventory(["pil_pemulih", "pil_qi"])
+        result = self.run_cli("5\n0\n0\n")
+        self.assertIn("Pil Pemulih", result.stdout)
+        self.assertIn("Pil Qi", result.stdout)
+        self.assertIn("+30 Health", result.stdout)
+    def test_bag_screen_reports_an_empty_bag(self):
+        self.run_cli("Wu Jing\n1\n0\n", "--new")
+        result = self.run_cli("5\n0\n0\n")
+        self.assertIn("kosong", result.stdout.lower())
+
+    def test_consuming_a_pill_from_the_bag_changes_stats_and_save(self):
+        self.run_cli("Wu Jing\n1\n0\n", "--new")
+        self.seed_inventory(["pil_qi"], health=50)
+        result = self.run_cli("5\n1\n\n0\n")
+        data = self.payload()
+        self.assertEqual(data["player"]["stats"]["qi"], 50)
+        self.assertEqual(data["player"]["inventory"], [])
+        self.assertIn("[Sistem]", result.stdout)
+
+    def test_market_purchase_through_the_free_action_menu(self):
+        self.run_cli("Wu Jing\n1\n0\n", "--new")
+        wealth_before = self.payload()["player"]["stats"]["wealth"]
+        result = self.run_cli("2\n5\n2\n1\n0\n0\n")
+        data = self.payload()
+        self.assertEqual(data["player"]["stats"]["wealth"], wealth_before - 20)
+        self.assertEqual(data["player"]["inventory"], ["pil_qi"])
+        self.assertIn("[Pasar]", result.stdout)
+
+    def test_market_refuses_a_purchase_without_wealth(self):
+        self.run_cli("Wu Jing\n1\n0\n", "--new")
+        self.seed_inventory([], wealth=5)
+        result = self.run_cli("2\n5\n1\n0\n0\n")
+        self.assertEqual(self.payload()["player"]["inventory"], [])
+        self.assertIn("tidak cukup", result.stdout)
+
+    def test_sect_stipend_notice_appears_when_aging_to_a_tenth_year(self):
+        self.run_cli("Wu Jing\n1\n0\n", "--new")
+        self.set_age(29)
+        result = self.run_cli("3\n1\n0\n")
+        self.assertIn("[Sekte]", result.stdout)
+        self.assertIn("Pil", result.stdout)
+        self.assertEqual(len(self.payload()["player"]["inventory"]), 1)
 
     def test_status_option_shows_realm_lifespan_and_stats(self):
         result = self.run_cli("Wu Jing\n1\n4\n0\n", "--new")

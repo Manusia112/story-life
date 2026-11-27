@@ -55,15 +55,34 @@ XIANXIA_NO_CLEAR=1 python main.py
 
 ```
 [1] Meditasi      kumpulkan Qi sesuai Root Spiritual, -2 Sanity
-[2] Aksi Bebas    Bekerja / Belajar / Mencari Ramuan / Latih Tubuh
-[3] Umur+         umur +1, cek lifespan, lalu picu event acak
-[4] Status        semua statistik, ranah, lifespan, inventaris
+[2] Aksi Bebas    Bekerja / Belajar / Mencari Ramuan / Latih Tubuh / Beli di Pasar
+[3] Umur+         umur +1, cek lifespan, jatah sekte, lalu picu event acak
+[4] Status        semua statistik, ranah, lifespan, isi tas
+[5] Buka Tas      daftar item; pilih pil untuk langsung menelannya
 [0] Keluar        simpan dan keluar
 ```
 
 Setiap kali Qi mencapai kebutuhan ranah, game bertanya apakah kau ingin mencoba
 breakthrough. Gagal = Qi terpotong setengah, Health dan Sanity turun; berhasil = ranah naik,
 Max Qi dan Max Health bertambah.
+
+## Item dan Pasar
+
+| Item | Efek | Harga |
+|---|---|---|
+| Pil Pemulih | +30 Health (sampai max Health) | 20 Batu Spiritual |
+| Pil Qi | +50 Qi (sampai max Qi) | 20 Batu Spiritual |
+| Pil Penenang | +20 Sanity (maks 100) | 20 Batu Spiritual |
+| Akar Jiwa Beku / Pedang Berkarat / Cincin Berpendar | material, tidak bisa ditelan | dari event |
+
+Beli di **Aksi Bebas → [5] Beli di Pasar**. Konsumsi lewat **[5] Buka Tas** — satu pil
+dipakai per pilihan, inventaris langsung dikurangi satu dan save diperbarui.
+
+**Jatah sekte:** karakter berlatar *Murid Sekte* menerima 1 pil acak setiap umur kelipatan
+10 (30, 40, 50, ...), dengan notifikasi `[Sekte] Kamu menerima jatah bulanan: Pil Qi.`
+Gelandang tidak mendapat jatah apa pun.
+
+**Loot dari event:** peti tersegel dan beberapa event lain memberi item acak ke tas.
 
 ## Sistem
 
@@ -72,7 +91,8 @@ Max Qi dan Max Health bertambah.
 | Ranah | Fana → Qi Refining (13 lapis, 100 Qi/lapis, +20 tahun) → Foundation Establishment (3 tahap, 1000 Qi, +200) → Core Formation (3 tahap, 5000 Qi, +500) |
 | Root | Palsu (+5 Qi), Kuning (+15), Mistik (+25), Bumi (+35), Langit (+50), Chaos (+70) |
 | Umur+ | umur +1; melewati lifespan ranah = Health turun drastis, makin parah tiap tahun |
-| Event | 14 event berbobot, 2 pilihan masing-masing; sebagian hanya untuk Murid Sekte, Gelandang, atau ranah tertentu |
+| Event | 16 event berbobot, 2 pilihan masing-masing; sebagian hanya untuk Murid Sekte, Gelandang, atau ranah tertentu |
+| Inventaris | daftar id item di save; dikonsumsi satu per satu lewat menu [5] |
 | Game over | Health 0 (mati) atau Sanity 0 (gila) |
 
 ## Test
@@ -81,20 +101,21 @@ Max Qi dan Max Health bertambah.
 python -m unittest discover -s tests -t .
 ```
 
-86 test: state, ranah, lifespan, event berbobot, gate breakthrough, autosave, dan CLI
-end-to-end lewat subprocess. Tidak butuh `rich`.
+133 test: state, ranah, lifespan, event berbobot, gate breakthrough, item/pasar/inventaris,
+autosave, dan CLI end-to-end lewat subprocess. Tidak butuh `rich`.
 
 ## Struktur
 
 ```
-main.py            CLI: menu, warna, event, autosave
+main.py            CLI: menu, tas, pasar, warna, event, autosave
 xianxia/state.py   statistik, root spiritual, ranah, lifespan, check_lifespan()
-xianxia/events.py  14 event berbobot + pilihan, gating background/ranah
-xianxia/game.py    loop aksi, gate breakthrough, resolve event, autosave
+xianxia/items.py   katalog item, konsumsi, pembelian, loot acak
+xianxia/events.py  16 event berbobot + pilihan, gating background/ranah
+xianxia/game.py    loop aksi, gate breakthrough, jatah sekte, resolve event, autosave
 xianxia/save.py    save.json atomik (temp + fsync + os.replace)
 xianxia/ui.py      warna, separator unicode, bar statistik, clear screen
 xianxia/rng.py     RNG deterministik (seed + counter), weighted pick
-tests/             86 test
+tests/             133 test
 docs/PRD.md        PRD & lore
 ```
 
@@ -123,6 +144,7 @@ docs/PRD.md        PRD & lore
 ## Belum ada
 
 - Fase Roh (Void Refinement, Body Integration, Mahayana) dan Fase Abadi.
-- Jatah pil sekte, aturan sekte, NPC, jurus, pertarungan.
+- Menjual item di pasar (sekarang hanya membeli).
+- NPC, jurus, pertarungan.
 - Dao/karma sebagai statistik tersembunyi.
 - UI web lokal atau APK.

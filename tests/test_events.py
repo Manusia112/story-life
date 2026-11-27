@@ -3,10 +3,12 @@
 import unittest
 
 from xianxia.events import EVENT_POOL, event_available, pick_event, resolve_choice
+from xianxia.items import ITEMS as ITEM_CATALOG
 from xianxia.rng import Rng
 from xianxia.state import new_character
 
 VALID_STAT_KEYS = {"health", "qi", "sanity", "strength", "intelligence", "charisma", "wealth"}
+ITEM_IDS = set(ITEM_CATALOG)
 
 
 def make(background="Sect Disciple", seed="s1"):
@@ -44,6 +46,24 @@ class EventPoolTests(unittest.TestCase):
             if choice.get("item")
         ]
         self.assertGreater(len(granting), 0)
+
+    def test_chest_event_grants_a_catalog_item(self):
+        chest = [e for e in EVENT_POOL if e["id"] == "sealed_chest"]
+        self.assertEqual(len(chest), 1)
+        granted = [c.get("item") for c in chest[0]["choices"] if c.get("item")]
+        rolls = [c.get("grants") for c in chest[0]["choices"] if c.get("grants")]
+        self.assertTrue(granted or rolls)
+
+    def test_every_event_item_exists_in_the_catalog(self):
+        for event in EVENT_POOL:
+            for choice in event["choices"]:
+                if choice.get("item"):
+                    self.assertIn(choice["item"], ITEM_IDS)
+
+    def test_chest_is_available_to_both_backgrounds(self):
+        chest = [e for e in EVENT_POOL if e["id"] == "sealed_chest"][0]
+        self.assertTrue(event_available(chest, make("Sect Disciple")))
+        self.assertTrue(event_available(chest, make("Rogue Cultivator")))
 
     def test_pool_contains_a_sect_only_event(self):
         sect_events = [
@@ -116,10 +136,10 @@ class ResolveChoiceTests(unittest.TestCase):
             "id": "t",
             "text": "x",
             "weight": 1,
-            "choices": [{"key": "a", "label": "Ambil", "effects": {}, "item": "Pedang Berkarat"}],
+            "choices": [{"key": "a", "label": "Ambil", "effects": {}, "item": "pedang_berkarat"}],
         }
         resolve_choice(c, event, "a")
-        self.assertIn("Pedang Berkarat", c.inventory)
+        self.assertIn("pedang_berkarat", c.inventory)
 
     def test_effects_cannot_push_health_below_zero(self):
         c = make()

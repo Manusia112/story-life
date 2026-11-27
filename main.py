@@ -11,6 +11,7 @@ from pathlib import Path
 
 from xianxia import ui
 from xianxia.game import Game
+from xianxia.items import ITEMS, MARKET, count_items, item_label, market_stock
 from xianxia.rng import Rng
 from xianxia.save import build_payload, character_from_payload, load_game, save_game
 from xianxia.state import lifespan, new_character, qi_per_stage, status_of
@@ -22,6 +23,7 @@ MAIN_MENU = [
     ("2", "Aksi Bebas", "bekerja, belajar, mencari ramuan, latih tubuh"),
     ("3", "Umur+", "tambah satu tahun, dunia bergerak"),
     ("4", "Status", "lihat semua statistik dan ranah"),
+    ("5", "Buka Tas", "konsumsi pil dari inventaris"),
     ("0", "Keluar", "simpan dan tinggalkan kehidupan ini"),
 ]
 
@@ -30,6 +32,7 @@ FREE_MENU = [
     ("2", "Belajar", "+Intelligence"),
     ("3", "Mencari Ramuan", "event acak: rezeki atau luka"),
     ("4", "Latih Tubuh", "+Strength, -Health"),
+    ("5", "Beli di Pasar", "beli pil dengan Batu Spiritual"),
     ("0", "Kembali", "ke menu utama"),
 ]
 
@@ -82,8 +85,100 @@ def header(character):
         )
     )
     if character.inventory:
-        print("  %s %s" % (ui.paint("Inventaris", ui.DIM), ", ".join(character.inventory)))
+        print("  %s %s" % (ui.paint("Tas", ui.DIM), inventory_summary(character)))
     print(ui.separator())
+
+
+def inventory_summary(character):
+    if not character.inventory:
+        return "(kosong)"
+    counts = count_items(character.inventory)
+    parts = []
+    for item_id, amount in sorted(counts.items(), key=lambda pair: item_label(pair[0])):
+        parts.append(item_label(item_id) if amount == 1 else "%s x%d" % (item_label(item_id), amount))
+    return ", ".join(parts)
+
+
+def open_bag(game):
+    while True:
+        character = game.character
+        ui.clear_screen()
+        header(character)
+        print()
+        print(ui.separator(heavy=True))
+        print(ui.paint("  TAS / INVENTARIS", ui.BOLD + ui.BRIGHT_CYAN))
+        print(ui.separator(heavy=True))
+
+        if not character.inventory:
+            print("  Tasmu kosong. Beli pil di pasar atau cari ramuan di lereng bukit.")
+            print(ui.separator())
+            input("  Tekan Enter untuk kembali. ")
+            return
+
+        grouped = []
+        for item_id, amount in sorted(count_items(character.inventory).items()):
+            grouped.append(item_id)
+
+        for index, item_id in enumerate(grouped, start=1):
+            entry = ITEMS.get(item_id, {})
+            amount = character.inventory.count(item_id)
+            consumable = entry.get("kind") == "consumable"
+            label = "%s%s" % (item_label(item_id), " x%d" % amount if amount > 1 else "")
+            effect = entry.get("describe", "benda mati") if consumable else ui.paint("tidak bisa dikonsumsi", ui.DIM)
+            mark = ui.paint("[%d]" % index, ui.BRIGHT_CYAN) if consumable else ui.paint("[-]", ui.DIM)
+            print("  %s %-22s %s" % (mark, label, effect))
+
+        print("  %s Kembali" % ui.paint("[0]", ui.BRIGHT_CYAN))
+        print(ui.separator())
+
+        answer = prompt("Item")
+        if answer is None or answer == "0":
+            return
+        if not answer.isdigit() or not (1 <= int(answer) <= len(grouped)):
+            continue
+
+        item_id = grouped[int(answer) - 1]
+        if ITEMS.get(item_id, {}).get("kind") != "consumable":
+            print()
+            print("  %s Benda itu tidak bisa dikonsumsi." % ui.paint("[Sistem]", ui.BRIGHT_CYAN))
+            input("  Tekan Enter. ")
+            continue
+
+        show_log(game.do_action("consume:" + item_id))
+        offer_breakthrough(game)
+        input("  Tekan Enter. ")
+        if status_of(character) != "alive":
+            return
+
+
+def open_market(game):
+    stock = market_stock()
+    while True:
+        ui.clear_screen()
+        header(game.character)
+        print()
+        print(ui.separator(heavy=True))
+        print(ui.paint("  PASAR BATU SPIRITUAL", ui.BOLD + ui.BRIGHT_CYAN))
+        print(ui.separator(heavy=True))
+        for index, item_id in enumerate(stock, start=1):
+            entry = ITEMS[item_id]
+            print(
+                "  %s %-14s %3d Batu   %s"
+                % (ui.paint("[%d]" % index, ui.BRIGHT_CYAN), entry["name"], entry["price"], entry["describe"])
+            )
+        print("  %s Kembali" % ui.paint("[0]", ui.BRIGHT_CYAN))
+        print(ui.separator())
+
+        answer = prompt("Beli")
+        if answer is None or answer == "0":
+            return
+        if not answer.isdigit() or not (1 <= int(answer) <= len(stock)):
+            continue
+
+        show_log(game.do_action("buy:" + stock[int(answer) - 1]))
+        input("  Tekan Enter. ")
+        if status_of(game.character) != "alive":
+            return
 
 
 def show_menu(entries):
@@ -232,6 +327,10 @@ def run_free_menu(game):
 
         if choice is None or choice == "0":
             return
+        if choice == "5":
+            open_market(game)
+            continue
+
         action = FREE_ACTIONS.get(choice)
         if action is None:
             print()
@@ -272,7 +371,12 @@ def runs(save_path, force_new):
 
         if choice == "4":
             ui.print_status_screen(game.character, lifespan(game.character), qi_per_stage(game.character))
+            print("  Inventaris : %s" % inventory_summary(game.character))
             input("  Tekan Enter untuk kembali. ")
+            continue
+
+        if choice == "5":
+            open_bag(game)
             continue
 
         if choice == "2":

@@ -1,51 +1,58 @@
 # PROGRESS — Xianxia Life Simulator
 
-## Status: M2 selesai (86 test hijau)
+## Status: M3 selesai (133 test hijau)
 
 Lokasi: `/root/projects/xianxia_life`
 Jalankan: `python3 main.py --new` (baru) / `python3 main.py` (lanjut)
 
-## Yang dikerjakan di M2
+## Yang dikerjakan di M3 — Inventaris & Konsumsi Item
 
 | Permintaan | Bukti nyata |
 |---|---|
-| Kamus ranah: Qi Refining 13 lapis @100 Qi (+20 th), Foundation 3 tahap @1000 (+200), Core Formation 3 tahap @5000 (+500) | `CULTIVATION_REALMS` di `state.py`, `RealmDictionaryTests` (5 test) |
-| Menu utama [1] Meditasi [2] Aksi Bebas [3] Umur+ [4] Status [0] Keluar | `MAIN_MENU` di `main.py`, `test_main_menu_lists_the_five_specified_options` |
-| Umur+ -> umur+1 -> `check_lifespan()` -> event acak | `Game._age_up` + `_trigger_event`; drain 15 + 5x kelebihan tahun |
-| Meditasi berbasis root (Langit +50, Palsu +5), -2 Sanity | `MEDITATION_GAIN`; terukur: Palsu +5, Mistik +25, Langit +50 |
-| Aksi Bebas: Bekerja/Belajar/Mencari Ramuan (+Latih Tubuh) | `FREE_MENU`; Mencari Ramuan selalu memicu event |
-| Tawaran breakthrough saat Qi cukup | `pending_breakthrough()` + prompt `[y/N]` |
-| Gagal = Qi setengah, Health & Sanity turun | terukur: Qi 300 -> 150, Health -8, Sanity -12, lapis tetap |
-| Berhasil = ranah naik, Max Qi & Max Health naik | terukur: Qi Refining Lapis 1, Max Qi 100 -> 200, Max Health 100 -> 120 |
-| Event berbobot >=10, hibrida prosa+pilihan+efek | 14 event di `EVENT_POOL`, `Rng.weighted()`; 3000 roll membuktikan bobot berpengaruh |
-| Event mempertimbangkan background dan ranah | `requires.background` / `requires.min_realm`; 600 roll gelandang = 0 event sekte |
-| UI berwarna (Health merah, Qi biru, Sanity ungu), separator unicode, clear screen | `xianxia/ui.py`; ANSI bawaan, memakai `rich` bila terpasang |
-| README instalasi Termux + dependensi | `README.md`, `requirements.txt` |
+| Sub-menu utama [5] Buka Tas | `open_bag()` di `main.py`; `5` muncul di `MAIN_MENU`, diuji CLI |
+| Daftar item dengan efek | `test_bag_screen_lists_owned_items_and_pill_effects` membaca `+30 Health` dari stdout |
+| Pil Pemulih +30 Health / Pil Qi +50 Qi / Pil Penenang +20 Sanity | `ITEMS` di `xianxia/items.py`; `test_pill_effects_match_the_spec` |
+| Konsumsi mengurangi 1 item lalu kembali ke menu | terukur: Health 45 -> 75, tas `['pil_pemulih']` -> `[]`, save ikut berubah |
+| Aksi Bebas -> Beli di Pasar (1 pil = 20 Wealth) | terukur: Wealth 20 -> 0, tas `['pil_pemulih']`; CLI test `test_market_purchase_through_the_free_action_menu` |
+| Event memberi item acak ke inventaris | `sealed_chest` + `merchant_pill` di `EVENT_POOL`; 5 roll peti menghasilkan Pil Penenang/Pil Pemulih |
+| Jatah sekte tiap kelipatan 10 tahun | terukur di umur 30: `[Sekte] Kamu menerima jatah bulanan: Pil Qi.`; gelandang nol jatah |
+| README diperbarui + test baru | README bagian Menu/Item dan Pasar; 47 test baru (86 -> 133) |
 
 ## Uji nyata yang dijalankan (bukan klaim)
 
-1. Root Palsu: 20 meditasi -> 100 Qi -> tawaran breakthrough muncul.
-2. Breakthrough gagal (dipaksa) -> Qi 300 turun ke 150, Health dan Sanity turun, ranah tetap Fana.
-3. Root Langit + peluang 100% -> 4 meditasi -> Qi Refining Lapisan 1, Max Qi 200, Max Health 120.
-4. `[4] Status` menampilkan ranah, kebutuhan Qi, lifespan, rantai ranah, inventaris.
-5. Event sekte tidak pernah muncul untuk karakter gelandang (600 roll).
-6. `rich` terpasang -> 86 test tetap hijau tanpa perubahan kode.
+1. Beli Pil Pemulih di pasar: Wealth 20 -> 0, tas berisi `pil_pemulih`.
+2. Konsumsi: Health 45 -> 75 (+30 tepat), item hilang, save.json ikut diperbarui.
+3. Pasar menolak pembelian saat Wealth 5: pesan "tidak cukup", tas tetap kosong.
+4. Umur 29 -> 30 sebagai Murid Sekte: notifikasi `[Sekte]` muncul, 1 pil masuk tas.
+5. Gelandang umur 29 -> 30: tas tetap kosong, tidak ada notifikasi sekte.
+6. Peti tersegel dibuka 5x dengan seed berbeda: tiap kali dapat item dari katalog.
 
 ## Perbaikan yang ditemukan saat mengerjakan
 
-1. M1: karakter mulai di Fana tetapi breakthrough dari Fana ditolak, sehingga kultivasi
-   mustahil. Sekarang biaya Qi dibaca dari kamus ranah dan Fana bisa naik ke Qi Refining.
-2. Kontrak `player` dibatasi 8 kunci, jadi `background` disimpan di `flags.background`
-   dan lokasi hanya hidup di `world.location`.
-3. `save.json` ditulis atomik; kegagalan tulis tidak menghapus save lama.
-4. Save lama berslug (`qi_refining`, `foundation`) dan grade `Pseudo` dimigrasi otomatis
-   lewat `LEGACY_REALM_NAMES` / `LEGACY_ROOT_NAMES`.
+1. **Bug log ganda**: `Game.resolve_event()` tidak me-reset `self.log`, sehingga baris aksi
+   sebelumnya tercetak ulang setelah memilih pilihan event. Ditemukan dari run nyata
+   (`Umur +1` muncul dua kali), diperbaiki, dan dikunci dengan
+   `test_event_resolution_does_not_replay_the_previous_action_log`.
+2. Inventory pindah dari nama tampilan (`"Pil Qi"`) ke id katalog (`pil_qi`) supaya nama
+   bisa diganti tanpa merusak save. Save lama dimigrasi lewat `LEGACY_ITEM_NAMES`.
+3. `resolve_choice()` sekarang menerima `rng` supaya loot peti bisa diacak saat dibuka,
+   bukan ditentukan saat event ditulis.
 
-## Belum ada (kandidat M3 — tunggu konfirmasi)
+## Test per modul
+
+| File | Isi |
+|---|---|
+| `tests/test_state.py` | ranah, lifespan, root, penuaan |
+| `tests/test_events.py` | pool berbobot, gating, resolve pilihan, item katalog |
+| `tests/test_items.py` | katalog, konsumsi, beli, loot (47 test baru) |
+| `tests/test_game.py` | aksi, gate breakthrough, jatah sekte, autosave |
+| `tests/test_save.py` | kontrak save, tulis atomik |
+| `tests/test_cli.py` | 18 test end-to-end lewat subprocess |
+
+## Belum ada (kandidat M4 — tunggu konfirmasi)
 
 - Fase Roh (Void Refinement, Body Integration, Mahayana) dan Fase Abadi.
-- Pemakaian item dari inventaris (ramuan, pil) sebagai aksi aktif.
-- Jatah pil sekte bulanan + konsekuensi melanggar aturan sekte.
+- Menjual item di pasar (sekarang hanya membeli).
+- NPC, jurus, pertarungan.
 - Dao/karma tersembunyi ala Er Gen yang mengubah pool event.
-- NPC, jurus, pertarungan, dan pasar.
 - UI web lokal atau pembungkusan APK.

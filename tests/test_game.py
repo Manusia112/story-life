@@ -155,6 +155,14 @@ class GameTests(unittest.TestCase):
         data = json.loads(self.path.read_text(encoding="utf-8"))
         self.assertEqual(data["player"]["stats"]["qi"], self.game.character.stats.qi)
 
+    def test_event_resolution_does_not_replay_the_previous_action_log(self):
+        self.game.do_action("forage")
+        action_lines = list(self.game.log)
+        event = self.game.pending_event
+        resolved = self.game.resolve_event(event["choices"][0]["key"])
+        for line in action_lines:
+            self.assertNotIn(line, resolved)
+
     def test_unknown_action_is_rejected_without_stat_change(self):
         qi = self.game.character.stats.qi
         lines = self.game.do_action("ngawur")
@@ -175,3 +183,78 @@ class GameTests(unittest.TestCase):
         lines = self.game.do_action("meditate")
         self.assertTrue(any("Perjalanan berakhir" in l for l in lines))
         self.assertTrue(self.game.game_over)
+
+    # inventory, market, sect stipend
+    def test_consume_action_heals_and_removes_the_pill(self):
+        self.game.character.stats.health = 40
+        self.game.character.inventory = ["pil_pemulih"]
+        self.game.do_action("consume:pil_pemulih")
+        self.assertEqual(self.game.character.stats.health, 70)
+        self.assertEqual(self.game.character.inventory, [])
+
+    def test_consume_action_autosaves_the_new_inventory(self):
+        self.game.character.inventory = ["pil_qi"]
+        self.game.do_action("consume:pil_qi")
+        data = json.loads(self.path.read_text(encoding="utf-8"))
+        self.assertEqual(data["player"]["inventory"], [])
+
+    def test_buy_action_spends_wealth_and_stocks_the_bag(self):
+        self.game.character.stats.wealth = 60
+        self.game.do_action("buy:pil_qi")
+        self.assertEqual(self.game.character.stats.wealth, 40)
+        self.assertEqual(self.game.character.inventory, ["pil_qi"])
+
+    def test_buy_action_without_wealth_keeps_bag_empty(self):
+        self.game.character.stats.wealth = 5
+        lines = self.game.do_action("buy:pil_qi")
+        self.assertEqual(self.game.character.inventory, [])
+        self.assertTrue(any("tidak cukup" in l for l in lines))
+
+    def test_buy_does_not_trigger_a_random_event(self):
+        self.game.character.stats.wealth = 100
+        for _ in range(30):
+            self.game.do_action("buy:pil_qi")
+        self.assertIsNone(self.game.pending_event)
+
+    def test_sect_disciple_receives_a_qi_pill_every_ten_years(self):
+        self.game.character.background = "Sect Disciple"
+        self.game.character.age = 25
+        lines = self.game.do_action("age_up")
+        self.assertEqual(self.game.character.age, 26)
+        self.assertNotIn("pil_qi", self.game.character.inventory)
+
+        self.game.character.age = 29
+        lines = self.game.do_action("age_up")
+        self.assertEqual(self.game.character.age, 30)
+        self.assertIn("pil_qi", self.game.character.inventory)
+        self.assertTrue(any(line.startswith("[Sekte]") for line in lines))
+
+    def test_stipend_arrives_on_every_tenth_year_not_just_the_thirtieth(self):
+        self.game.character.background = "Sect Disciple"
+        for age in (39, 49, 59):
+            self.game.character.age = age
+            self.game.do_action("age_up")
+        self.assertEqual(len(self.game.character.inventory), 3)
+
+    def test_stipend_gives_a_random_pill_from_the_qi_pool(self):
+        self.game.character.background = "Sect Disciple"
+        for age in (19, 29, 39, 49, 59, 69):
+            self.game.character.age = age
+            self.game.do_action("age_up")
+        for entry in self.game.character.inventory:
+            self.assertIn(entry, ("pil_pemulih", "pil_qi", "pil_penenang"))
+
+    def test_rogue_cultivator_never_receives_a_stipend(self):
+        self.game.character.background = "Rogue Cultivator"
+        self.game.character.age = 29
+        lines = self.game.do_action("age_up")
+        self.assertEqual(self.game.character.inventory, [])
+        self.assertFalse(any(line.startswith("[Sekte]") for line in lines))
+
+    def test_rogue_survives_thirty_aged_years_without_a_stipend(self):
+        self.game.character.background = "Rogue Cultivator"
+        for _ in range(30):
+            if self.game.game_over:
+                break
+            self.game.do_action("age_up")
+        self.assertEqual(self.game.character.inventory, [])
