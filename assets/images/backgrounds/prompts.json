@@ -1,0 +1,26 @@
+{
+  "sect_azure_cloud": {
+    "prompt": "Azure Cloud Sect at dawn, terraced halls and floating stone platforms wrapped in blue mist, pine trees clinging to cliff faces, disciples as small silhouettes on long stairways, traditional Chinese ink painting, xianxia, wuxia, mystical atmosphere, epic fantasy, azure and jade palette",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/backgrounds/sect_azure_cloud.png",
+    "used_by": "background"
+  },
+  "village_dawn": {
+    "prompt": "A small mortal village at first light, tiled roofs and cooking smoke, a dirt road leading toward distant cultivation mountains, one figure walking out with a bundle, traditional Chinese ink painting, xianxia, mystical atmosphere, epic fantasy, warm ochre and soft grey",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/backgrounds/village_dawn.png",
+    "used_by": "background"
+  },
+  "night_forest": {
+    "prompt": "A dark bamboo forest at night, moonlight falling in narrow shafts between thousands of stalks, faint blue spirit motes drifting, a single winding path, traditional Chinese ink painting, xianxia, mystical atmosphere, epic fantasy, monochrome ink with cold blue light",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/backgrounds/night_forest.png",
+    "used_by": "background"
+  },
+  "mountain_peak": {
+    "prompt": "A bare mountain peak above a sea of clouds, wind-carved stone and one ancient twisted pine, the sky split between sunset gold and storm violet, traditional Chinese ink painting, xianxia, mystical atmosphere, epic fantasy, vast and empty",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/backgrounds/mountain_peak.png",
+    "used_by": "background"
+  }
+}

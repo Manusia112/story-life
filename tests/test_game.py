@@ -258,3 +258,61 @@ class GameTests(unittest.TestCase):
                 break
             self.game.do_action("age_up")
         self.assertEqual(self.game.character.inventory, [])
+
+    # hidden karma
+    def test_karma_is_never_written_to_the_history_log(self):
+        self.game.character.hidden_stats["karma_jahat"] = 20
+        self.game.do_action("age_up")
+        for line in self.game.history:
+            self.assertNotIn("karma_jahat", line)
+            self.assertNotIn("karma_baik", line)
+
+    def test_karma_is_persisted_in_the_save_file(self):
+        self.game.character.hidden_stats["karma_baik"] = 6
+        self.game.do_action("meditate")
+        data = json.loads(self.path.read_text(encoding="utf-8"))
+        self.assertEqual(data["player"]["hidden_stats"]["karma_baik"], 6)
+
+    def test_evil_karma_five_can_trigger_vengeance_on_age_up(self):
+        self.game.character.hidden_stats["karma_jahat"] = 5
+        triggered = False
+        for _ in range(40):
+            self.game.do_action("age_up")
+            if self.game.pending_event and self.game.pending_event["id"] == "vengeful_enemy":
+                triggered = True
+                break
+        self.assertTrue(triggered)
+
+    def test_good_karma_five_can_trigger_blessing_on_age_up(self):
+        self.game.character.hidden_stats["karma_baik"] = 5
+        triggered = False
+        for _ in range(40):
+            self.game.do_action("age_up")
+            if self.game.pending_event and self.game.pending_event["id"] == "heavenly_blessing":
+                triggered = True
+                break
+        self.assertTrue(triggered)
+
+    def test_clean_karma_never_triggers_either_karma_event(self):
+        for _ in range(40):
+            if self.game.game_over:
+                break
+            self.game.do_action("age_up")
+            if self.game.pending_event:
+                self.assertNotIn(
+                    self.game.pending_event["id"], ("vengeful_enemy", "heavenly_blessing")
+                )
+
+    def test_moral_choice_updates_hidden_karma_and_saves(self):
+        from xianxia.events import EVENT_POOL
+
+        moral_event = [
+            e
+            for e in EVENT_POOL
+            if e["id"] == "beggar_child"
+        ][0]
+        self.game.pending_event = moral_event
+        self.game.resolve_event("beri")
+        data = json.loads(self.path.read_text(encoding="utf-8"))
+        self.assertEqual(data["player"]["hidden_stats"]["karma_baik"], 1)
+        self.assertEqual(data["player"]["hidden_stats"]["karma_jahat"], 0)

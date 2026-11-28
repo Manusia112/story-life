@@ -1,0 +1,122 @@
+{
+  "rusty_sword": {
+    "prompt": "A rusty ancient sword half-buried among the roots of an old tree, its corroded blade still emitting a faint blue spiritual glow, dark bamboo forest at dusk, drifting mist, traditional Chinese ink painting, xianxia, wuxia, mystical atmosphere, epic fantasy, muted ink washes with a single cold highlight",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/rusty_sword.png",
+    "used_by": "event"
+  },
+  "arrogant_senior": {
+    "prompt": "A haughty young sect senior in flowing white robes blocking a stone mountain path, spiritual energy rippling like boiling water around his sleeves, lesser disciples bowing in the background, steep cliffs and pines, traditional Chinese ink painting, xianxia, wuxia, mystical atmosphere, epic fantasy, restrained palette with cold blue qi",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/arrogant_senior.png",
+    "used_by": "event"
+  },
+  "medicine_garden": {
+    "prompt": "A forgotten herb garden behind moss-covered boulders, dark blue spiritual roots coiling like sleeping serpents with glassy translucent leaves, soil too black to be natural, no insects, faint sweet vapour, traditional Chinese ink painting, xianxia, mystical atmosphere, epic fantasy, eerie green glow in shadow",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/medicine_garden.png",
+    "used_by": "event"
+  },
+  "star_fall": {
+    "prompt": "A meteor striking a distant valley, a violet wound torn across the twilight sky, metallic smoke rising, silhouetted cultivators gathering on ridges far away, traditional Chinese ink painting, xianxia, wuxia, mystical atmosphere, epic fantasy, vast scale, violet and ash grey",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/star_fall.png",
+    "used_by": "event"
+  },
+  "ghost_bride": {
+    "prompt": "A ghost bride in soaked red wedding robes standing at a river's edge under a stopped rain, her veil dripping, her reflection absent from the water behind her, pale willows, traditional Chinese ink painting, xianxia, mystical atmosphere, epic fantasy, desaturated crimson against cold grey mist",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/ghost_bride.png",
+    "used_by": "event"
+  },
+  "karma_child": {
+    "prompt": "A narrow dry stone well at the edge of a village, a small child's hand reaching up from the darkness, a fraying rope coiled on the rim, indifferent villagers walking past in the background, traditional Chinese ink painting, xianxia, mystical atmosphere, epic fantasy, heavy shadow with a single shaft of pale light",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/karma_child.png",
+    "used_by": "event"
+  },
+  "sect_patrol": {
+    "prompt": "Lantern-bearing sect patrol moving between pine trunks at night, a grey-robed inspector raising a paper lantern to a young disciple's face, two scribes recording on wooden tablets behind him, traditional Chinese ink painting, xianxia, wuxia, mystical atmosphere, epic fantasy, warm lantern gold against cold blue night",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/sect_patrol.png",
+    "used_by": "event"
+  },
+  "elder_gift": {
+    "prompt": "An old sect elder pausing in a long wooden corridor to press a small porcelain bottle into a young disciple's palm without a word, a single milk-white pill glowing inside, falling petals, traditional Chinese ink painting, xianxia, wuxia, mystical atmosphere, epic fantasy, soft jade and ivory tones",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/elder_gift.png",
+    "used_by": "event"
+  },
+  "rogue_hunter": {
+    "prompt": "A weathered rogue hunter in patched furs offering a three-eyed hare still warm from the hunt, blood dark on its fur, a muddy forest road at dawn, distrust in both faces, traditional Chinese ink painting, xianxia, wuxia, mystical atmosphere, epic fantasy, earth browns with one unnatural amber eye",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/rogue_hunter.png",
+    "used_by": "event"
+  },
+  "market_brawl": {
+    "prompt": "A red-robed cultivator striking an old market vendor to the ground in a stone-paved market, the crowd looking away, scattered spirit stones rolling across the flags, traditional Chinese ink painting, xianxia, wuxia, mystical atmosphere, epic fantasy, harsh crimson against grey stone",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/market_brawl.png",
+    "used_by": "event"
+  },
+  "dao_whisper": {
+    "prompt": "A cultivator seated in cross-legged meditation inside a bare cave, a single low tone visualised as concentric ripples in the air around his heart, his face caught between understanding and fear, traditional Chinese ink painting, xianxia, mystical atmosphere, epic fantasy, minimal composition, deep ink black with one pale gold ripple",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/dao_whisper.png",
+    "used_by": "event"
+  },
+  "corpse_loot": {
+    "prompt": "A still-warm corpse in ragged robes lying in tall grass, a faintly pulsing ring on one finger, a living traveller hesitating above it, crows waiting in the branches, traditional Chinese ink painting, xianxia, wuxia, mystical atmosphere, epic fantasy, grim and quiet, ash tones with a thin silver glimmer",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/corpse_loot.png",
+    "used_by": "event"
+  },
+  "duel_challenge": {
+    "prompt": "A green-robed young cultivator throwing a cloth to the ground in challenge, his sword half drawn and catching the light, two figures facing each other on a windy ridge, traditional Chinese ink painting, xianxia, wuxia, mystical atmosphere, epic fantasy, dynamic brushwork, jade green and steel grey",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/duel_challenge.png",
+    "used_by": "event"
+  },
+  "sealed_chest": {
+    "prompt": "A half-buried wooden chest beneath a great boulder, its paper talisman seals cracked and peeling but still warm, faint movement inside the lid, tangled roots and cold mist, traditional Chinese ink painting, xianxia, mystical atmosphere, epic fantasy, ochre wood against blue-black shadow",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/sealed_chest.png",
+    "used_by": "event"
+  },
+  "merchant_pill": {
+    "prompt": "An old travelling merchant opening a lacquered box to reveal three pills arranged on red cloth, his nervous horse stamping behind him, a dusty road at the edge of a market town, traditional Chinese ink painting, xianxia, wuxia, mystical atmosphere, epic fantasy, warm lacquer red and dust grey",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/merchant_pill.png",
+    "used_by": "event"
+  },
+  "false_dawn": {
+    "prompt": "Two suns above a mountain range, the second one an immense half-lidded eye opening behind the clouds, birds frozen silent mid-flight, a lone figure on a cliff looking up, traditional Chinese ink painting, xianxia, mystical atmosphere, epic fantasy, overwhelming scale, pale gold and ink wash",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/false_dawn.png",
+    "used_by": "event"
+  },
+  "beggar_child": {
+    "prompt": "A barefoot beggar child crouched in the rain beneath a temple eave, holding out a cracked bowl, a young cultivator pausing with a pouch of spirit stones in hand, wet stone steps and a faded guardian lion, traditional Chinese ink painting, xianxia, wuxia, mystical atmosphere, epic fantasy, cold rain grey with one warm lantern",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/beggar_child.png",
+    "used_by": "event"
+  },
+  "merchant_robbery": {
+    "prompt": "A lone merchant on a mountain road at night, his cart lantern swinging, a shadowed cultivator blocking the path with a drawn blade and a hand outstretched for the coin box, cliff edge and distant valley lights, traditional Chinese ink painting, xianxia, wuxia, mystical atmosphere, epic fantasy, deep black with a single blade glint",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/merchant_robbery.png",
+    "used_by": "event"
+  },
+  "heavenly_blessing": {
+    "prompt": "A cultivator kneeling in a high mountain shrine as a column of golden dawn light descends through the clouds onto his shoulders, lotus petals of light drifting upward, ancient stone pillars and incense smoke, traditional Chinese ink painting, xianxia, mystical atmosphere, epic fantasy, serene gold and pale ink",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/heavenly_blessing.png",
+    "used_by": "event"
+  },
+  "vengeful_enemy": {
+    "prompt": "A scarred cultivator in torn black robes descending on a lone traveller in a narrow ravine, sword light arcing like a crescent moon, resentful crimson qi trailing behind him, traditional Chinese ink painting, xianxia, wuxia, mystical atmosphere, epic fantasy, violent diagonal composition, crimson and ink black",
+    "negative_prompt": "photorealistic, 3d render, watermark, text, signature, extra limbs, low detail, blurry, modern objects, western fantasy armour",
+    "file": "assets/images/events/vengeful_enemy.png",
+    "used_by": "event"
+  }
+}

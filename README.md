@@ -91,9 +91,62 @@ Gelandang tidak mendapat jatah apa pun.
 | Ranah | Fana → Qi Refining (13 lapis, 100 Qi/lapis, +20 tahun) → Foundation Establishment (3 tahap, 1000 Qi, +200) → Core Formation (3 tahap, 5000 Qi, +500) |
 | Root | Palsu (+5 Qi), Kuning (+15), Mistik (+25), Bumi (+35), Langit (+50), Chaos (+70) |
 | Umur+ | umur +1; melewati lifespan ranah = Health turun drastis, makin parah tiap tahun |
-| Event | 16 event berbobot, 2 pilihan masing-masing; sebagian hanya untuk Murid Sekte, Gelandang, atau ranah tertentu |
+| Event | 20 event berbobot, 2 pilihan masing-masing; gating latar belakang, ranah, dan karma |
 | Inventaris | daftar id item di save; dikonsumsi satu per satu lewat menu [5] |
+| Karma | tersembunyi, lihat bagian di bawah |
 | Game over | Health 0 (mati) atau Sanity 0 (gila) |
+
+## Karma Tersembunyi (ala Er Gen)
+
+Dua pencatat yang **tidak pernah ditampilkan** ke pemain, disimpan di
+`player.hidden_stats` dalam `save.json`:
+
+```json
+"hidden_stats": { "karma_baik": 0, "karma_jahat": 0 }
+```
+
+Aturannya:
+
+- Pilihan mulia (mis. menolong pengemis di event *Anak Pengemis*) menambah `karma_baik`.
+- Pilihan kejam (mis. merampok pedagang di event *Perampokan di Jalan Gunung*) menambah
+  `karma_jahat`.
+- Pemain tidak pernah melihat angkanya. Yang ia rasakan hanya satu baris sugestif:
+  `[Sistem] Sesuatu di dadamu terasa lebih berat. Malam ini tidurmu tidak akan tenang.`
+- Menu **[4] Status tidak menampilkan karma sama sekali** — ini disengaja dan diuji.
+
+Efeknya muncul lewat dunia, bukan lewat angka:
+
+| Ambang | Peluang saat Umur+ | Akibat |
+|---|---|---|
+| `karma_jahat >= 5` | 20% | Event **Pembalasan Dendam** — Health -25 dan Qi -30, atau kabur dengan luka lebih ringan tapi Qi -40 |
+| `karma_baik >= 5` | 20% | Event **Berkah Langit** — Max Qi +80 dan Qi +60, atau rezeki dibagikan untuk +Sanity, +Charisma, dan item langka |
+
+Kedua event itu tidak pernah muncul kalau karma belum mencapai ambang, jadi pemain yang
+bermain bersih tidak akan pernah melihat "Pembalasan Dendam" secara acak.
+
+## Aset Gambar
+
+Karena UI (Android/Web) menyusul, setiap event sudah membawa metadata gambar yang siap
+dipakai generator gambar mana pun:
+
+```
+assets/
+  images/
+    events/        satu PNG per event + prompts.json
+    backgrounds/   latar per lokasi + prompts.json
+```
+
+Setiap event di `xianxia/events.py` punya `image_id` dan `image_prompt` berbahasa Inggris
+bergaya *traditional Chinese ink painting, xianxia, wuxia, mystical, epic fantasy*.
+Prompt-nya tinggal diekspor ulang kalau diedit:
+
+```bash
+python3 tools/export_prompts.py
+```
+
+`assets/images/events/prompts.json` berisi, per event: `prompt`, `negative_prompt`,
+`file` (nama PNG yang diharapkan), dan `used_by`. Jadi nanti UI cukup mencari gambar
+berdasarkan id event, tanpa menebak nama file.
 
 ## Test
 
@@ -101,22 +154,27 @@ Gelandang tidak mendapat jatah apa pun.
 python -m unittest discover -s tests -t .
 ```
 
-133 test: state, ranah, lifespan, event berbobot, gate breakthrough, item/pasar/inventaris,
-autosave, dan CLI end-to-end lewat subprocess. Tidak butuh `rich`.
+172 test: state, ranah, lifespan, event berbobot, gate breakthrough, item/pasar/inventaris,
+karma tersembunyi, prompt gambar, autosave, dan CLI end-to-end lewat subprocess. Tidak butuh
+`rich`.
 
 ## Struktur
 
 ```
-main.py            CLI: menu, tas, pasar, warna, event, autosave
-xianxia/state.py   statistik, root spiritual, ranah, lifespan, check_lifespan()
-xianxia/items.py   katalog item, konsumsi, pembelian, loot acak
-xianxia/events.py  16 event berbobot + pilihan, gating background/ranah
-xianxia/game.py    loop aksi, gate breakthrough, jatah sekte, resolve event, autosave
-xianxia/save.py    save.json atomik (temp + fsync + os.replace)
-xianxia/ui.py      warna, separator unicode, bar statistik, clear screen
-xianxia/rng.py     RNG deterministik (seed + counter), weighted pick
-tests/             133 test
-docs/PRD.md        PRD & lore
+main.py                    CLI: menu, tas, pasar, warna, event, autosave
+xianxia/state.py           statistik, root spiritual, ranah, lifespan, hidden_stats
+xianxia/items.py           katalog item, konsumsi, pembelian, loot acak
+xianxia/events.py          20 event berbobot + pilihan, gating latar/ranah/karma
+xianxia/karma.py           dua pencatat karma tersembunyi + pemicu event karma
+xianxia/image_prompts.py   prompt gambar Inggris per event & background
+xianxia/game.py            loop aksi, gate breakthrough, jatah sekte, resolve event
+xianxia/save.py            save.json atomik (temp + fsync + os.replace)
+xianxia/ui.py              warna, separator unicode, bar statistik, clear screen
+xianxia/rng.py             RNG deterministik (seed + counter), weighted pick
+tools/export_prompts.py    tulis assets/images/**/prompts.json
+assets/images/             tempat gambar event & background
+tests/                     172 test
+docs/PRD.md                PRD & lore
 ```
 
 ## Format save.json
@@ -130,6 +188,7 @@ docs/PRD.md        PRD & lore
     "realm": {"name": "Fana", "stage": 1},
     "spiritual_root": {"element": "Air", "grade": "Kuning"},
     "inventory": [],
+    "hidden_stats": {"karma_baik": 0, "karma_jahat": 0},
     "flags": {"background": "Sect Disciple"}
   },
   "world": {"year": 1, "location": "Sekte Azure Cloud"},
@@ -146,5 +205,5 @@ docs/PRD.md        PRD & lore
 - Fase Roh (Void Refinement, Body Integration, Mahayana) dan Fase Abadi.
 - Menjual item di pasar (sekarang hanya membeli).
 - NPC, jurus, pertarungan.
-- Dao/karma sebagai statistik tersembunyi.
+- Rendering gambar (prompt sudah siap, berkas PNG belum dibuat).
 - UI web lokal atau APK.

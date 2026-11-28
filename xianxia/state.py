@@ -144,6 +144,7 @@ class Character:
     stats: Stats = field(default_factory=Stats)
     inventory: list = field(default_factory=list)
     flags: dict = field(default_factory=dict)
+    hidden_stats: dict = field(default_factory=lambda: {"karma_baik": 0, "karma_jahat": 0})
 
     def cultivation_multiplier(self):
         return ROOT_CULTIVATION.get(self.root_quality, 1.0)
@@ -174,6 +175,7 @@ class Character:
             "realm": {"name": self.realm, "stage": self.stage},
             "spiritual_root": {"element": self.root_element, "grade": self.root_quality},
             "inventory": list(self.inventory),
+            "hidden_stats": dict(self.hidden_stats),
             "flags": flags,
         }
 
@@ -200,6 +202,7 @@ class Character:
             stats=Stats.from_dict(data.get("stats")),
             inventory=_migrate_inventory(data.get("inventory")),
             flags=flags,
+            hidden_stats=_migrate_hidden(data.get("hidden_stats")),
         )
 
 
@@ -213,6 +216,18 @@ def _migrate_inventory(raw):
             continue
         entries.append(LEGACY_ITEM_NAMES.get(entry, entry))
     return entries
+
+
+def _migrate_hidden(raw):
+    """Karma arrived in M4; older saves simply have none and start even."""
+    ledger = {"karma_baik": 0, "karma_jahat": 0}
+    for key in ledger:
+        value = (raw or {}).get(key, 0)
+        try:
+            ledger[key] = int(value)
+        except (TypeError, ValueError):
+            ledger[key] = 0
+    return ledger
 
 
 def _roll_root(rng):

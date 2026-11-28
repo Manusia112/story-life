@@ -5,6 +5,7 @@ An action never resolves an event on its own. `do_action` may leave a pending ev
 `resolve_event` applies it. That keeps the CLI free to render before it asks.
 """
 
+from xianxia import karma
 from xianxia.events import pick_event, resolve_choice
 from xianxia.items import buy_item, consume_item, item_label
 from xianxia.save import build_payload, save_game
@@ -202,7 +203,7 @@ class Game:
         self._emit("[Sekte] Kamu menerima jatah bulanan: %s." % item_label(pill))
 
     def _trigger_event(self):
-        event = pick_event(self.rng, self.character)
+        event = karma.karma_event(self.rng, self.character) or pick_event(self.rng, self.character)
         self.pending_event = event
         self._emit("[Event] " + event["text"])
 

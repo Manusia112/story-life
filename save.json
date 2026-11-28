@@ -22,10 +22,11 @@
       "element": "Tanah",
       "grade": "Palsu"
     },
-    "inventory": [
-      "pil_pemulih",
-      "pil_qi"
-    ],
+    "inventory": [],
+    "hidden_stats": {
+      "karma_baik": 0,
+      "karma_jahat": 0
+    },
     "flags": {
       "background": "Sect Disciple"
     }

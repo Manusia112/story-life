@@ -7,7 +7,17 @@ from xianxia.items import ITEMS as ITEM_CATALOG
 from xianxia.rng import Rng
 from xianxia.state import new_character
 
-VALID_STAT_KEYS = {"health", "qi", "sanity", "strength", "intelligence", "charisma", "wealth"}
+VALID_STAT_KEYS = {
+    "health",
+    "qi",
+    "sanity",
+    "strength",
+    "intelligence",
+    "charisma",
+    "wealth",
+    "max_qi",
+    "max_health",
+}
 ITEM_IDS = set(ITEM_CATALOG)
 
 
@@ -107,12 +117,13 @@ class WeightedPickTests(unittest.TestCase):
     def test_heavier_event_is_drawn_more_often(self):
         c = make()
         rng = Rng("weights")
+        pool = [e for e in EVENT_POOL if event_available(e, c)]
         counts = {}
         for _ in range(3000):
             event = pick_event(rng, c)
             counts[event["id"]] = counts.get(event["id"], 0) + 1
-        heaviest = max(EVENT_POOL, key=lambda e: e["weight"])
-        lightest = min(EVENT_POOL, key=lambda e: e["weight"])
+        heaviest = max(pool, key=lambda e: e["weight"])
+        lightest = min(pool, key=lambda e: e["weight"])
         self.assertGreater(counts.get(heaviest["id"], 0), counts.get(lightest["id"], 0))
 
 

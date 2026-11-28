@@ -10,7 +10,17 @@ from xianxia.rng import Rng
 from xianxia.save import build_payload, load_game, save_game
 from xianxia.state import new_character
 
-PLAYER_KEYS = {"name", "gender", "age", "stats", "realm", "spiritual_root", "inventory", "flags"}
+PLAYER_KEYS = {
+    "name",
+    "gender",
+    "age",
+    "stats",
+    "realm",
+    "spiritual_root",
+    "inventory",
+    "flags",
+    "hidden_stats",
+}
 STATS_KEYS = {
     "health",
     "max_health",
