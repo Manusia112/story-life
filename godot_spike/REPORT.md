@@ -15,7 +15,8 @@ Game Python di `stories/cultivation/` **tidak diubah sama sekali**.
 | Kesesuaian dengan Python | ✅ 27/27 kasus cocok |
 | Satu kehidupan sampai mati | ✅ lulus, disimulasikan 40 kehidupan |
 | Simpan/muat + anti-rusak | ✅ lulus |
-| Terpasang di perangkat | ❌ belum — butuh HP-nya (lihat "Yang belum dibuktikan") |
+| APK dari GitHub Actions | ✅ run 46112516534 hijau, artifact 24.4 MB |
+| Terpasang di perangkat | ⏳ menunggu kamu (APK sudah di /sdcard/Download) |
 
 ## Angka nyata
 
@@ -60,7 +61,8 @@ Game Python di `stories/cultivation/` **tidak diubah sama sekali**.
 ## Yang gagal / belum dibuktikan (jujur)
 
 - **APK belum terpasang di Poco X6 Pro.** Mesin ini tidak punya akses ke HP-mu. Semua
-  klaim "tanpa crash" di bawah ini hanya untuk headless dan Xvfb, bukan perangkat.
+  klaim "tanpa crash" di atas hanya untuk headless dan Xvfb, bukan perangkat.
+  APK siap pasang: `/sdcard/Download/StoryLife-godot-spike-v0.1.apk` (24 MB).
 - **Waktu startup di HP belum diukur.** Angka headless tidak boleh dipakai.
 - **FPS tidak relevan** untuk game ini (UI statis), tapi scroll RichTextLabel di HP
   belum diuji.
