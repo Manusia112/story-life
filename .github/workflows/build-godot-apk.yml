@@ -58,11 +58,14 @@ jobs:
           unzip -q /tmp/godot.zip -d .ci/godot
           chmod +x ".ci/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
           curl -fsSL -o /tmp/templates.tpz "${BASE}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          rm -rf /tmp/templates
           mkdir -p /tmp/templates
           unzip -q /tmp/templates.tpz -d /tmp/templates
           # the archive unpacks into a versioned folder; Godot expects that folder name
-          mv /tmp/templates/templates/* ~/.local/share/godot/export_templates/${GODOT_TEMPLATES}/
-          ls ~/.local/share/godot/export_templates/${GODOT_TEMPLATES}/ | head
+          DEST="$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATES}"
+          mkdir -p "$DEST"
+          mv /tmp/templates/templates/* "$DEST"/
+          ls "$DEST" | head
 
       - name: Install Android SDK packages
         run: |
