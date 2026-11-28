@@ -18,16 +18,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from xianxia.events import EVENT_POOL
-from xianxia.game import Game
-from xianxia.items import ITEMS, count_items, item_label, market_stock
-from xianxia.rng import Rng
-from xianxia.save import build_payload, character_from_payload, load_game, save_game
-from xianxia.state import lifespan, new_character, qi_per_stage, status_of
+from stories.cultivation.events import EVENT_POOL
+from stories.cultivation.game import Game
+from stories.cultivation.items import ITEMS, count_items, item_label, market_stock
+from stories.cultivation.rng import Rng
+from stories.cultivation.save import build_payload, character_from_payload, load_game, save_game
+from stories.cultivation.state import lifespan, new_character, qi_per_stage, status_of
 
-ROOT = Path(__file__).resolve().parent.parent
-WEB_DIR = ROOT / "web"
-ASSETS_DIR = ROOT / "assets" / "images"
+ROOT = Path(__file__).resolve().parents[2]          # story-life/
+WEB_DIR = ROOT / "web"                              # engine-owned UI shell
+ASSETS_DIR = Path(__file__).resolve().parent / "assets" / "images"   # story-owned art
 
 FREE_ACTIONS = [
     {"key": "work", "label": "Bekerja", "hint": "+Batu Spiritual, -Health"},

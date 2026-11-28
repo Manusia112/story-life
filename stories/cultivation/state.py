@@ -208,7 +208,7 @@ class Character:
 
 def _migrate_inventory(raw):
     """Old saves stored display names ("Pil Qi"); new ones store catalog ids."""
-    from xianxia.items import LEGACY_ITEM_NAMES
+    from stories.cultivation.items import LEGACY_ITEM_NAMES
 
     entries = []
     for entry in raw or []:

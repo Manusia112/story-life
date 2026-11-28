@@ -5,9 +5,9 @@ Events can be gated on background or realm so the pool reads as a world state ra
 than a slot machine.
 """
 
-from xianxia.image_prompts import PROMPTS
-from xianxia.items import add_item, item_label, normalize, random_loot_item
-from xianxia.state import REALM_ORDER, STATUS_ALIVE, status_of
+from stories.cultivation.image_prompts import PROMPTS
+from stories.cultivation.items import add_item, item_label, normalize, random_loot_item
+from stories.cultivation.state import REALM_ORDER, STATUS_ALIVE, status_of
 
 EVENT_POOL = [
     {
@@ -596,7 +596,7 @@ def resolve_choice(character, event, choice_key, rng=None):
     if item:
         lines.append(add_item(character, normalize(item)))
 
-    from xianxia.karma import apply_choice_karma
+    from stories.cultivation.karma import apply_choice_karma
 
     hint = apply_choice_karma(character, choice)
     if hint:

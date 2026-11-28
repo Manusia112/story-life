@@ -2,10 +2,10 @@
 
 import unittest
 
-from xianxia import karma
-from xianxia.events import EVENT_POOL, event_available, pick_event, resolve_choice
-from xianxia.rng import Rng
-from xianxia.state import Character, new_character
+from stories.cultivation import karma
+from stories.cultivation.events import EVENT_POOL, event_available, pick_event, resolve_choice
+from stories.cultivation.rng import Rng
+from stories.cultivation.state import Character, new_character
 
 
 def make(background="Sect Disciple", seed="s1"):

@@ -2,8 +2,8 @@
 
 import unittest
 
-from xianxia import items
-from xianxia.items import (
+from stories.cultivation import items
+from stories.cultivation.items import (
     ITEMS,
     add_item,
     buy_item,
@@ -12,8 +12,8 @@ from xianxia.items import (
     item_label,
     market_stock,
 )
-from xianxia.rng import Rng
-from xianxia.state import Character, Stats, new_character
+from stories.cultivation.rng import Rng
+from stories.cultivation.state import Character, Stats, new_character
 
 
 def make(background="Sect Disciple", seed="s1"):

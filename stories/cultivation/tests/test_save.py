@@ -6,9 +6,9 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
-from xianxia.rng import Rng
-from xianxia.save import build_payload, load_game, save_game
-from xianxia.state import new_character
+from stories.cultivation.rng import Rng
+from stories.cultivation.save import build_payload, load_game, save_game
+from stories.cultivation.state import new_character
 
 PLAYER_KEYS = {
     "name",
@@ -89,7 +89,7 @@ class SaveFileTests(unittest.TestCase):
 
     def test_failed_write_leaves_previous_save_intact(self):
         save_game({"player": {"age": 1}}, self.path)
-        with unittest.mock.patch("xianxia.save.json.dump", side_effect=OSError("disk full")):
+        with unittest.mock.patch("stories.cultivation.save.json.dump", side_effect=OSError("disk full")):
             with self.assertRaises(OSError):
                 save_game({"player": {"age": 2}}, self.path)
         self.assertEqual(load_game(self.path), {"player": {"age": 1}})

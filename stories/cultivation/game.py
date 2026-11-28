@@ -5,11 +5,11 @@ An action never resolves an event on its own. `do_action` may leave a pending ev
 `resolve_event` applies it. That keeps the CLI free to render before it asks.
 """
 
-from xianxia import karma
-from xianxia.events import pick_event, resolve_choice
-from xianxia.items import buy_item, consume_item, item_label
-from xianxia.save import build_payload, save_game
-from xianxia.state import (
+from stories.cultivation import karma
+from stories.cultivation.events import pick_event, resolve_choice
+from stories.cultivation.items import buy_item, consume_item, item_label
+from stories.cultivation.save import build_payload, save_game
+from stories.cultivation.state import (
     REALM_ORDER,
     age_one_year,
     check_lifespan,

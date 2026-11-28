@@ -5,9 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from xianxia.game import Game
-from xianxia.rng import Rng
-from xianxia.state import STATUS_DEAD, lifespan, new_character, qi_per_stage, status_of
+from stories.cultivation.game import Game
+from stories.cultivation.rng import Rng
+from stories.cultivation.state import STATUS_DEAD, lifespan, new_character, qi_per_stage, status_of
 
 
 class GameTests(unittest.TestCase):
@@ -304,7 +304,7 @@ class GameTests(unittest.TestCase):
                 )
 
     def test_moral_choice_updates_hidden_karma_and_saves(self):
-        from xianxia.events import EVENT_POOL
+        from stories.cultivation.events import EVENT_POOL
 
         moral_event = [
             e

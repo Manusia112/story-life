@@ -16,8 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from xianxia.events import EVENT_POOL  # noqa: E402
-from xianxia.image_prompts import BACKGROUNDS, PROMPTS  # noqa: E402
+from stories.cultivation.events import EVENT_POOL  # noqa: E402
+from stories.cultivation.image_prompts import BACKGROUNDS, PROMPTS  # noqa: E402
 
 NEGATIVE = (
     "photorealistic, 3d render, watermark, text, signature, extra limbs, "

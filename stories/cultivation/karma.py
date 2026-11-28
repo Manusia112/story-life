@@ -59,7 +59,7 @@ def is_marked(character):
 
 
 def _events_by_id():
-    from xianxia.events import EVENT_POOL
+    from stories.cultivation.events import EVENT_POOL
 
     return {event["id"]: event for event in EVENT_POOL}
 

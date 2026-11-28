@@ -56,7 +56,7 @@ def build_payload(character, history, world_year=1):
 
 
 def character_from_payload(payload):
-    from xianxia.state import Character
+    from stories.cultivation.state import Character
 
     world = payload.get("world") or {}
     return Character.from_dict(payload["player"], location=world.get("location"))

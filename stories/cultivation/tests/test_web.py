@@ -8,9 +8,10 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from xianxia.web import create_server
+from stories.cultivation.web import create_server
 
-PROJECT = Path(__file__).resolve().parent.parent
+STORY_ROOT = Path(__file__).resolve().parent.parent      # stories/cultivation/
+PROJECT = STORY_ROOT.parents[1]                          # story-life/
 
 
 class WebTestCase(unittest.TestCase):

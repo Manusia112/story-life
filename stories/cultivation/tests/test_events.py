@@ -2,10 +2,10 @@
 
 import unittest
 
-from xianxia.events import EVENT_POOL, event_available, pick_event, resolve_choice
-from xianxia.items import ITEMS as ITEM_CATALOG
-from xianxia.rng import Rng
-from xianxia.state import new_character
+from stories.cultivation.events import EVENT_POOL, event_available, pick_event, resolve_choice
+from stories.cultivation.items import ITEMS as ITEM_CATALOG
+from stories.cultivation.rng import Rng
+from stories.cultivation.state import new_character
 
 VALID_STAT_KEYS = {
     "health",

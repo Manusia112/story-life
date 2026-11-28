@@ -38,6 +38,7 @@
   "history": [],
   "meta": {
     "seed": "wu-jing-awal",
-    "rng_counter": 2
+    "rng_counter": 2,
+    "active_story": "cultivation"
   }
 }

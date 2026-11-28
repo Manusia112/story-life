@@ -1,20 +1,23 @@
-"""Xianxia Life Simulator — CLI entry point for Termux.
+"""Story Life — CLI entry point for Termux.
 
-Menu numbering follows the design brief: [1] Meditasi, [2] Aksi Bebas, [3] Umur+,
-[4] Status, [0] Keluar. Every action autosaves, so killing the process loses at
-most the action in flight.
+Startup order: pick a world (Kultivasi / Fantasi / Cosmic Horror), then create or
+resume a character inside that world. The chosen world is written to
+`meta.active_story` in save.json, so a later launch resumes straight into it.
 """
 
 import os
 import sys
 from pathlib import Path
 
-from xianxia import ui
-from xianxia.game import Game
-from xianxia.items import ITEMS, MARKET, count_items, item_label, market_stock
-from xianxia.rng import Rng
-from xianxia.save import build_payload, character_from_payload, load_game, save_game
-from xianxia.state import lifespan, new_character, qi_per_stage, status_of
+from core import engine
+from core import stories as story_registry
+from stories.cultivation import ui
+from stories.cultivation import save as story_save
+from stories.cultivation.game import Game
+from stories.cultivation.items import ITEMS, MARKET, count_items, item_label, market_stock
+from stories.cultivation.rng import Rng
+from stories.cultivation.save import build_payload, character_from_payload, load_game, save_game
+from stories.cultivation.state import lifespan, new_character, qi_per_stage, status_of
 
 SAVE_PATH = Path(os.environ.get("XIANXIA_SAVE") or (Path(__file__).resolve().parent / "save.json"))
 
@@ -37,6 +40,45 @@ FREE_MENU = [
 ]
 
 FREE_ACTIONS = {"1": "work", "2": "study", "3": "forage", "4": "train_body"}
+
+
+def choose_world():
+    """Opening screen. Returns the story key the player wants to enter."""
+    ui.clear_screen()
+    print()
+    print(ui.separator(heavy=True))
+    print(ui.paint("  STORY LIFE", ui.BOLD + ui.BRIGHT_CYAN))
+    print(ui.paint("  Pilih Dunia", ui.DIM))
+    print(ui.separator(heavy=True))
+
+    entries = []
+    for story in story_registry.all_stories():
+        entries.append(story)
+
+    for index, story in enumerate(entries, start=1):
+        if story["status"] == "available":
+            marker = ui.paint("[%d]" % index, ui.BRIGHT_CYAN)
+            status = ui.paint("Tersedia", ui.BRIGHT_CYAN)
+        else:
+            marker = ui.paint("[%d]" % index, ui.DIM)
+            status = ui.paint("Segera", ui.DIM)
+        print("  %s %-16s %s" % (marker, story["name"], status))
+        print("       %s" % ui.paint(story["tagline"], ui.DIM))
+    print(ui.separator())
+
+    answer = prompt("Dunia")
+    if answer is None or not answer.isdigit():
+        return story_registry.DEFAULT_STORY
+    index = int(answer) - 1
+    if not (0 <= index < len(entries)):
+        return story_registry.DEFAULT_STORY
+    chosen = entries[index]
+    if chosen["status"] != "available":
+        print()
+        print("  %s %s belum dibuka. Untuk sekarang kau memasuki Kultivasi."
+              % (ui.paint("[Sistem]", ui.BRIGHT_CYAN), chosen["name"]))
+        return story_registry.DEFAULT_STORY
+    return chosen["key"]
 
 
 def prompt(label):
@@ -274,7 +316,7 @@ def describe_new_character(character):
 def payload_with_meta(game):
     payload = build_payload(game.character, game.history, game.world_year)
     payload["meta"] = {"seed": game.rng.seed, "rng_counter": game.rng.counter}
-    return payload
+    return engine.write_engine_meta(payload, story_registry.CULTIVATION)
 
 
 def save_now(game):
@@ -348,7 +390,17 @@ def run_free_menu(game):
 def runs(save_path, force_new):
     if force_new and save_path.exists():
         save_path.unlink()
-    game = None if force_new else load_existing(save_path)
+
+    existing = None if force_new else load_existing(save_path)
+    if existing is not None:
+        # A save exists: resume it in whichever world it was recorded under.
+        chosen = engine.active_story(save_path, story_save)
+    else:
+        chosen = choose_world()
+
+    engine.set_active_story(save_path, chosen, story_save)
+
+    game = existing
     if game is None:
         game = create_new(save_path)
 

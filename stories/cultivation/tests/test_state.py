@@ -2,8 +2,8 @@
 
 import unittest
 
-from xianxia.rng import Rng
-from xianxia.state import (
+from stories.cultivation.rng import Rng
+from stories.cultivation.state import (
     BASE_LIFESPAN,
     CULTIVATION_REALMS,
     ELEMENTS,
