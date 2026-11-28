@@ -2,17 +2,17 @@
   "player": {
     "name": "Wu Jing",
     "gender": "Pria",
-    "age": 16,
+    "age": 18,
     "stats": {
-      "health": 100,
+      "health": 73,
       "max_health": 100,
-      "qi": 0,
+      "qi": 52,
       "max_qi": 100,
-      "sanity": 100,
-      "strength": 10,
-      "intelligence": 10,
-      "charisma": 10,
-      "wealth": 20
+      "sanity": 59,
+      "strength": 16,
+      "intelligence": 12,
+      "charisma": 12,
+      "wealth": 0
     },
     "realm": {
       "name": "Fana",
@@ -22,9 +22,11 @@
       "element": "Tanah",
       "grade": "Palsu"
     },
-    "inventory": [],
+    "inventory": [
+      "pil_pemulih"
+    ],
     "hidden_stats": {
-      "karma_baik": 0,
+      "karma_baik": 1,
       "karma_jahat": 0
     },
     "flags": {
@@ -32,13 +34,43 @@
     }
   },
   "world": {
-    "year": 1,
+    "year": 3,
     "location": "Sekte Azure Cloud"
   },
-  "history": [],
+  "history": [
+    "[Sistem] Kamu bermeditasi dalam kesunyian. +5 Qi (Palsu). -2 Sanity.",
+    "[Sistem] Bekerja seharian sebagai buruh. +7 Batu Spiritual. -3 Health.",
+    "[Sistem] Kamu bermeditasi dalam kesunyian. +5 Qi (Palsu). -2 Sanity.",
+    "[Sistem] Kamu bermeditasi dalam kesunyian. +5 Qi (Palsu). -2 Sanity.",
+    "[Sistem] Umur +1. Sekarang 17 tahun (Fana).",
+    "[Event] Seorang anak terjatuh ke sumur kering. Tidak ada yang menolong; semua orang sibuk menghitung untung masing-masing. Tali di pinggir sumur berderit seperti akan putus, dan kau tahu kau bisa mati di dasar sana.",
+    "[Pasar] Pil Pemulih dibeli seharga 20 Batu Spiritual. Tersisa 7 Batu Spiritual.",
+    "[Sistem] Umur +1. Sekarang 18 tahun (Fana).",
+    "[Event] Meteor jatuh di lembah sebelah, meninggalkan luka berwarna ungu di langit. Bau logam menyengat sampai ke sini. Besok akan ada seratus kultivator berebut kepingan bintang itu, dan sebagian dari mereka tidak akan pulang.",
+    "[Sistem] -12 Health. +25 Qi. +3 Strength.",
+    "[Sistem] Kamu bermeditasi dalam kesunyian. +5 Qi (Palsu). -2 Sanity.",
+    "[Sistem] Kamu bermeditasi dalam kesunyian. +5 Qi (Palsu). -2 Sanity.",
+    "[Sistem] Kamu bermeditasi dalam kesunyian. +5 Qi (Palsu). -2 Sanity.",
+    "[Sistem] Kamu bermeditasi dalam kesunyian. +5 Qi (Palsu). -2 Sanity.",
+    "[Sistem] Kamu bermeditasi dalam kesunyian. +5 Qi (Palsu). -2 Sanity.",
+    "[Sistem] Kamu bermeditasi dalam kesunyian. +5 Qi (Palsu). -2 Sanity.",
+    "[Sistem] Kamu bermeditasi dalam kesunyian. +5 Qi (Palsu). -2 Sanity.",
+    "[Sistem] Kamu bermeditasi dalam kesunyian. +5 Qi (Palsu). -2 Sanity.",
+    "[Sistem] Kamu bermeditasi dalam kesunyian. +5 Qi (Palsu). -2 Sanity.",
+    "[Sistem] Kamu bermeditasi dalam kesunyian. +5 Qi (Palsu). -2 Sanity.",
+    "[Sistem] Kamu bermeditasi dalam kesunyian. +5 Qi (Palsu). -2 Sanity.",
+    "[Sistem] Kamu bermeditasi dalam kesunyian. +5 Qi (Palsu). -2 Sanity.",
+    "[Sistem] Kamu bermeditasi dalam kesunyian. +5 Qi (Palsu). -2 Sanity.",
+    "[Sistem] Kegagalan! Qi mengamuk lalu buyar. Qi -52, Health -8, Sanity -12.",
+    "[Sistem] Kau membaca gulungan tua sampai matamu perih. +2 Intelligence.",
+    "[Sistem] Kau melatih tubuh sampai otot bergetar. +3 Strength. -4 Health.",
+    "[Sistem] Kau menyusuri lereng bukit mencari ramuan liar.",
+    "[Event] Seorang anak pengemis duduk di bawah atap kuil yang bocor, menggigil dalam hujan yang tidak berhenti sejak pagi. Mangkuknya retak dan kosong. Ia tidak mengangkat wajah, hanya mengulurkan tangan kecil yang sudah biru karena dingin. Beberapa kultivator lewat tanpa melihat; kau punya sepuluh Batu Spiritual di sakumu, dan tidak ada yang akan tahu.",
+    "[Sistem] -10 Wealth. +4 Sanity. +2 Charisma.",
+    "[Sistem] Sesuatu di dadamu terasa lebih ringan, seolah beban yang tak kau sadari telah diangkat."
+  ],
   "meta": {
     "seed": "wu-jing-awal",
-    "rng_counter": 2,
-    "active_story": "cultivation"
+    "rng_counter": 10
   }
 }

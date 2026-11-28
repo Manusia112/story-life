@@ -1,0 +1,25 @@
+{
+ "meditation_gain": {
+  "Palsu": 5,
+  "Kuning": 15,
+  "Mistik": 25,
+  "Bumi": 35,
+  "Langit": 50,
+  "Chaos": 70
+ },
+ "root_weights": {
+  "Palsu": 40.0,
+  "Kuning": 28.0,
+  "Mistik": 18.0,
+  "Bumi": 9.0,
+  "Langit": 4.4,
+  "Chaos": 0.6
+ },
+ "base_lifespan": 80,
+ "breakthrough_sanity_loss": 12,
+ "breakthrough_health_loss": 8,
+ "breakthrough_max_qi_mult": 1.5,
+ "breakthrough_max_health_gain": 20,
+ "meditation_sanity_cost": 2,
+ "event_chance": 100.0
+}

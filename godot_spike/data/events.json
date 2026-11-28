@@ -1,0 +1,615 @@
+[
+ {
+  "id": "rusty_sword",
+  "text": "Di antara akar-akar tua, sebilah pedang berkarat tertanam seperti nisan. Karatnya tebal, tapi kau merasakan sesuatu berdenyut di bawahnya — pelan, sabar, seperti jantung yang menunggu pemilik berikutnya. Hutan tiba-tiba terasa lebih sepi.",
+  "weight": 12,
+  "requires": {},
+  "choices": [
+   {
+    "key": "ambil",
+    "label": "Ambil pedang itu",
+    "effects": {
+     "strength": 2,
+     "sanity": -3
+    },
+    "item": "pedang_berkarat",
+    "grants": null,
+    "karma": null
+   },
+   {
+    "key": "biarkan",
+    "label": "Biarkan, hormati yang mati",
+    "effects": {
+     "sanity": 1
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "arrogant_senior",
+  "text": "Seorang senior sekte berjubah putih menghadangmu di jalan batu. 'Kau ini siapa sampai berani melintas tanpa menunduk?' Ucapannya datar, tapi qi di sekitarnya berdesir seperti air mendidih. Orang-orang di sekitar mulai memperlambat langkah.",
+  "weight": 10,
+  "requires": {},
+  "choices": [
+   {
+    "key": "lawan",
+    "label": "Lawan dia",
+    "effects": {
+     "health": -10,
+     "strength": 5
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   },
+   {
+    "key": "hindar",
+    "label": "Menunduk dan menghindar",
+    "effects": {
+     "charisma": -5,
+     "sanity": -2
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "medicine_garden",
+  "text": "Di balik bebatuan berlumut, sepetak taman tua masih hidup: akar biru gelap melingkar seperti ular tidur, daunnya berkilau seperti kaca. Bau manisnya membuat meridianmu bergetar. Tapi tanah di sekitarnya berwarna terlalu hitam, dan tidak ada satu pun serangga yang berani mendekat.",
+  "weight": 14,
+  "requires": {},
+  "choices": [
+   {
+    "key": "petik",
+    "label": "Petik ramuannya",
+    "effects": {
+     "qi": 20,
+     "health": -5
+    },
+    "item": "akar_jiwa_beku",
+    "grants": null,
+    "karma": null
+   },
+   {
+    "key": "amati",
+    "label": "Amati dari jauh, catat polanya",
+    "effects": {
+     "intelligence": 3
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "star_fall",
+  "text": "Meteor jatuh di lembah sebelah, meninggalkan luka berwarna ungu di langit. Bau logam menyengat sampai ke sini. Besok akan ada seratus kultivator berebut kepingan bintang itu, dan sebagian dari mereka tidak akan pulang.",
+  "weight": 8,
+  "requires": {},
+  "choices": [
+   {
+    "key": "kejar",
+    "label": "Berlari ke lokasi jatuh",
+    "effects": {
+     "health": -12,
+     "qi": 25,
+     "strength": 3
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   },
+   {
+    "key": "menjauh",
+    "label": "Menjauh dari kerumunan itu",
+    "effects": {
+     "sanity": 4
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "ghost_bride",
+  "text": "Di tepi sungai berdiri seorang perempuan berjubah pengantin, kerudungnya basah kuyup padahal hujan sudah berhenti sejak subuh. Ia tersenyum dan bertanya apakah kau sedang sendirian. Air di belakangnya tidak memantulkan apa pun.",
+  "weight": 7,
+  "requires": {},
+  "choices": [
+   {
+    "key": "jawab",
+    "label": "Jawab dengan tenang",
+    "effects": {
+     "sanity": -12,
+     "charisma": 3,
+     "qi": 8
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   },
+   {
+    "key": "lari",
+    "label": "Berlari tanpa menoleh",
+    "effects": {
+     "health": -4,
+     "sanity": 2
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "karma_child",
+  "text": "Seorang anak terjatuh ke sumur kering. Tidak ada yang menolong; semua orang sibuk menghitung untung masing-masing. Tali di pinggir sumur berderit seperti akan putus, dan kau tahu kau bisa mati di dasar sana.",
+  "weight": 11,
+  "requires": {},
+  "choices": [
+   {
+    "key": "tolong",
+    "label": "Turun menolongnya",
+    "effects": {
+     "health": -8,
+     "sanity": 6,
+     "charisma": 4
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   },
+   {
+    "key": "lewat",
+    "label": "Pura-pura tidak melihat",
+    "effects": {
+     "sanity": -6,
+     "intelligence": 1
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "sect_patrol",
+  "text": "Lentera-lentera sekte bergerak di antara pepohonan. Seorang pengawas berhenti di depanmu, menyorot wajahmu lama sekali, lalu bertanya apakah kau sudah membayar jatah bulan ini. Di belakangnya, dua murid lain mencatat sesuatu di papan kayu.",
+  "weight": 13,
+  "requires": {
+   "background": "Sect Disciple"
+  },
+  "choices": [
+   {
+    "key": "bayar",
+    "label": "Bayar jatahnya",
+    "effects": {
+     "wealth": -15,
+     "sanity": 2
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   },
+   {
+    "key": "bohong",
+    "label": "Berbohong soal upeti",
+    "effects": {
+     "sanity": -5,
+     "charisma": 2
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "elder_gift",
+  "text": "Seorang sesepuh sekte melewatimu di koridor, berhenti, lalu menaruh sebuah botol porselen kecil di tanganmu tanpa berkata apa pun. Di dalamnya, satu pil putih susu berputar pelan mengikuti napasmu.",
+  "weight": 6,
+  "requires": {
+   "background": "Sect Disciple"
+  },
+  "choices": [
+   {
+    "key": "telan",
+    "label": "Telan pil itu sekarang",
+    "effects": {
+     "qi": 30,
+     "health": 10,
+     "sanity": 3
+    },
+    "item": "pil_putih_sesepuh",
+    "grants": null,
+    "karma": null
+   },
+   {
+    "key": "simpan",
+    "label": "Simpan untuk nanti",
+    "effects": {
+     "sanity": 2
+    },
+    "item": "pil_putih_sesepuh",
+    "grants": null,
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "rogue_hunter",
+  "text": "Seorang pemburu gelandang menawarkan hasil buruannya: kelinci aneh bermata tiga, masih hangat. 'Setengah harga,' katanya, 'asal kau tidak tanya dari mana asalnya.' Bau darahnya membuat perutmu mual dan tenggorokanmu kering.",
+  "weight": 9,
+  "requires": {
+   "background": "Rogue Cultivator"
+  },
+  "choices": [
+   {
+    "key": "beli",
+    "label": "Beli dan makan",
+    "effects": {
+     "wealth": -10,
+     "health": 15,
+     "sanity": -4
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   },
+   {
+    "key": "tolak",
+    "label": "Tolak dengan sopan",
+    "effects": {
+     "sanity": 1
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "market_brawl",
+  "text": "Di pasar batu, seorang kultivator berjubah merah menampar pedagang tua hingga tersungkur. Kerumunan menunduk, pura-pura buta. Kau bisa lewat, atau kau bisa membuat pilihan yang mahal.",
+  "weight": 10,
+  "requires": {},
+  "choices": [
+   {
+    "key": "bela",
+    "label": "Bela pedagang itu",
+    "effects": {
+     "health": -14,
+     "charisma": 5,
+     "sanity": 3
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   },
+   {
+    "key": "lewat",
+    "label": "Lewat begitu saja",
+    "effects": {
+     "sanity": -4,
+     "wealth": 5
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "dao_whisper",
+  "text": "Saat bermeditasi, kau mendengar sesuatu di antara detak jantungmu sendiri: satu nada rendah yang tidak berasal dari dunia ini. Untuk sesaat, kau memahami mengapa sungai memilih mengalir ke bawah, dan pemahaman itu membuatmu takut.",
+  "weight": 9,
+  "requires": {},
+  "choices": [
+   {
+    "key": "dalami",
+    "label": "Kejar pemahaman itu",
+    "effects": {
+     "intelligence": 4,
+     "qi": 15,
+     "sanity": -10
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   },
+   {
+    "key": "lepaskan",
+    "label": "Lepaskan dan kembalikan napas",
+    "effects": {
+     "sanity": 5
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "corpse_loot",
+  "text": "Mayat itu masih hangat. Jubahnya compang-camping, tapi cincin di jarinya berpendar samar. Di dunia kultivasi, menghormati orang mati adalah kemewahan yang tidak semua orang mampu bayar.",
+  "weight": 10,
+  "requires": {},
+  "choices": [
+   {
+    "key": "ambil",
+    "label": "Ambil cincinnya",
+    "effects": {
+     "wealth": 25,
+     "sanity": -8
+    },
+    "item": "cincin_berpendar",
+    "grants": null,
+    "karma": null
+   },
+   {
+    "key": "kubur",
+    "label": "Kuburkan dia dengan layak",
+    "effects": {
+     "sanity": 5,
+     "charisma": 2
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "duel_challenge",
+  "text": "Seorang pemuda berjubah hijau menghadang jalanmu dan melempar kain ke tanah. 'Kau yang disebut-sebut itu?' Ia tidak menunggu jawaban. Pedangnya sudah setengah tercabut.",
+  "weight": 9,
+  "requires": {},
+  "choices": [
+   {
+    "key": "terima",
+    "label": "Terima tantangannya",
+    "effects": {
+     "health": -18,
+     "strength": 4,
+     "charisma": 2
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   },
+   {
+    "key": "maaf",
+    "label": "Minta maaf dan mundur",
+    "effects": {
+     "charisma": -4,
+     "sanity": -3
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "sealed_chest",
+  "text": "Di bawah batu besar, sebuah peti kayu terkubur setengah. Lakban mantra di permukaannya sudah retak dan mengelupas, tapi masih terasa hangat saat kau sentuh. Sesuatu di dalamnya bergerak setiap kali kau menarik napas.",
+  "weight": 11,
+  "requires": {},
+  "choices": [
+   {
+    "key": "buka",
+    "label": "Buka petinya",
+    "effects": {
+     "sanity": -3
+    },
+    "item": null,
+    "grants": "loot",
+    "karma": null
+   },
+   {
+    "key": "tinggal",
+    "label": "Tinggalkan, terlalu berisiko",
+    "effects": {
+     "sanity": 2
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "merchant_pill",
+  "text": "Seorang pedagang tua membuka kotak kayunya sedikit: tiga pil tersusun rapi di atas kain merah. 'Harga pas,' katanya tanpa menoleh, 'tidak ada tawar-menawar di jalan seperti ini.' Kuda di belakangnya sudah gelisah sejak tadi.",
+  "weight": 12,
+  "requires": {},
+  "choices": [
+   {
+    "key": "beli",
+    "label": "Beli satu pil (20 Batu Spiritual)",
+    "effects": {
+     "wealth": -20
+    },
+    "item": null,
+    "grants": "pill",
+    "karma": null
+   },
+   {
+    "key": "lewat",
+    "label": "Lewati pedagang itu",
+    "effects": {},
+    "item": null,
+    "grants": null,
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "false_dawn",
+  "text": "Langit terang dua kali hari ini. Matahari pertama adalah matahari; yang kedua adalah sesuatu yang sangat besar dan sangat jauh, membuka matanya perlahan di balik awan. Kemudian keduanya menghilang, dan burung-burung tidak kembali berbunyi.",
+  "weight": 3,
+  "requires": {
+   "min_realm": "Core Formation"
+  },
+  "choices": [
+   {
+    "key": "tatap",
+    "label": "Tatap balik",
+    "effects": {
+     "sanity": -25,
+     "intelligence": 6,
+     "qi": 40
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   },
+   {
+    "key": "tutup",
+    "label": "Tutup mata, jaga napas",
+    "effects": {
+     "sanity": -6,
+     "qi": 10
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "beggar_child",
+  "text": "Seorang anak pengemis duduk di bawah atap kuil yang bocor, menggigil dalam hujan yang tidak berhenti sejak pagi. Mangkuknya retak dan kosong. Ia tidak mengangkat wajah, hanya mengulurkan tangan kecil yang sudah biru karena dingin. Beberapa kultivator lewat tanpa melihat; kau punya sepuluh Batu Spiritual di sakumu, dan tidak ada yang akan tahu.",
+  "weight": 12,
+  "requires": {},
+  "choices": [
+   {
+    "key": "beri",
+    "label": "Beri dia seluruh isi sakumu",
+    "effects": {
+     "wealth": -10,
+     "sanity": 4,
+     "charisma": 2
+    },
+    "item": null,
+    "grants": null,
+    "karma": "baik"
+   },
+   {
+    "key": "lewat",
+    "label": "Lewat, bukan urusanmu",
+    "effects": {
+     "sanity": -1
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "merchant_robbery",
+  "text": "Di tikungan jalan gunung, seorang pedagang tua berhenti dengan gerobaknya. Lentera di gerobak itu satu-satunya cahaya di sini, dan tidak ada orang lain sejauh mata memandang. Ia menghitung Batu Spiritual dengan tangan gemetar. Kau lebih muda, lebih cepat, dan lebih kuat. Ia menatapmu, dan kau melihat ia sudah tahu apa yang sedang kau pikirkan.",
+  "weight": 9,
+  "requires": {},
+  "choices": [
+   {
+    "key": "rampok",
+    "label": "Ambil semua Batu Spiritualnya",
+    "effects": {
+     "wealth": 40,
+     "sanity": -8
+    },
+    "item": null,
+    "grants": null,
+    "karma": "jahat"
+   },
+   {
+    "key": "bayar",
+    "label": "Beli dagangannya dengan harga wajar",
+    "effects": {
+     "wealth": -8,
+     "sanity": 2
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "heavenly_blessing",
+  "text": "Kau bermeditasi di kuil tua di puncak gunung ketika langit terbuka. Bukan hujan, bukan petir — hanya satu kolom cahaya keemasan yang turun pelan dan berhenti tepat di atas kepalamu. Kelopak bunga dari cahaya itu melayang naik, bukan jatuh. Kau merasakan sesuatu yang sangat tua menunduk untuk melihatmu, dan untuk pertama kalinya ia tidak marah.",
+  "weight": 20,
+  "requires": {
+   "min_karma_baik": 5
+  },
+  "choices": [
+   {
+    "key": "terima",
+    "label": "Buka dirimu pada berkah itu",
+    "effects": {
+     "max_qi": 80,
+     "qi": 60,
+     "sanity": 8
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   },
+   {
+    "key": "bagikan",
+    "label": "Terima, lalu bagikan rezekinya ke desa",
+    "effects": {
+     "qi": 40,
+     "sanity": 12,
+     "charisma": 4
+    },
+    "item": null,
+    "grants": "loot",
+    "karma": null
+   }
+  ]
+ },
+ {
+  "id": "vengeful_enemy",
+  "text": "Kau mendengar langkah di belakangmu sebelum melihat siapa pun. Seorang kultivator bertato luka bakar berdiri di mulut lembah, qi merah mengepul dari jubah hitamnya yang compang-camping. 'Kau tidak ingat aku,' katanya, 'tapi aku mengingat semuanya.' Pedangnya tercabut dengan bunyi yang seperti kain sobek. Tidak ada jalan memutar di lembah ini.",
+  "weight": 20,
+  "requires": {
+   "min_karma_jahat": 5
+  },
+  "choices": [
+   {
+    "key": "lawan",
+    "label": "Hadapi dia",
+    "effects": {
+     "health": -25,
+     "qi": -30,
+     "strength": 5
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   },
+   {
+    "key": "kabur",
+    "label": "Kabur lewat celah bebatuan",
+    "effects": {
+     "health": -12,
+     "qi": -40,
+     "sanity": -10
+    },
+    "item": null,
+    "grants": null,
+    "karma": null
+   }
+  ]
+ }
+]

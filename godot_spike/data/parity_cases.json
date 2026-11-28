@@ -1,0 +1,594 @@
+[
+ {
+  "name": "lifespan_fana",
+  "kind": "value",
+  "probe": "lifespan",
+  "input": {
+   "realm": "Fana",
+   "stage": 1
+  },
+  "expected": 80
+ },
+ {
+  "name": "lifespan_qi_refining",
+  "kind": "value",
+  "probe": "lifespan",
+  "input": {
+   "realm": "Qi Refining",
+   "stage": 1
+  },
+  "expected": 100
+ },
+ {
+  "name": "lifespan_foundation_establishment",
+  "kind": "value",
+  "probe": "lifespan",
+  "input": {
+   "realm": "Foundation Establishment",
+   "stage": 1
+  },
+  "expected": 300
+ },
+ {
+  "name": "lifespan_core_formation",
+  "kind": "value",
+  "probe": "lifespan",
+  "input": {
+   "realm": "Core Formation",
+   "stage": 1
+  },
+  "expected": 800
+ },
+ {
+  "name": "meditation_palsu",
+  "kind": "value",
+  "probe": "meditation_gain",
+  "input": {
+   "root_quality": "Palsu"
+  },
+  "expected": 5
+ },
+ {
+  "name": "meditation_kuning",
+  "kind": "value",
+  "probe": "meditation_gain",
+  "input": {
+   "root_quality": "Kuning"
+  },
+  "expected": 15
+ },
+ {
+  "name": "meditation_mistik",
+  "kind": "value",
+  "probe": "meditation_gain",
+  "input": {
+   "root_quality": "Mistik"
+  },
+  "expected": 25
+ },
+ {
+  "name": "meditation_bumi",
+  "kind": "value",
+  "probe": "meditation_gain",
+  "input": {
+   "root_quality": "Bumi"
+  },
+  "expected": 35
+ },
+ {
+  "name": "meditation_langit",
+  "kind": "value",
+  "probe": "meditation_gain",
+  "input": {
+   "root_quality": "Langit"
+  },
+  "expected": 50
+ },
+ {
+  "name": "meditation_chaos",
+  "kind": "value",
+  "probe": "meditation_gain",
+  "input": {
+   "root_quality": "Chaos"
+  },
+  "expected": 70
+ },
+ {
+  "name": "meditate_thrice_kuning",
+  "kind": "state",
+  "steps": [
+   {
+    "action": "meditate"
+   },
+   {
+    "action": "meditate"
+   },
+   {
+    "action": "meditate"
+   }
+  ],
+  "input": {
+   "root_quality": "Kuning"
+  },
+  "expected": {
+   "age": 16,
+   "realm": "Fana",
+   "stage": 1,
+   "alive": true,
+   "stats": {
+    "health": 100,
+    "max_health": 100,
+    "qi": 45,
+    "max_qi": 100,
+    "sanity": 94,
+    "strength": 10,
+    "intelligence": 10,
+    "charisma": 10,
+    "wealth": 20
+   },
+   "inventory": []
+  }
+ },
+ {
+  "name": "age_up_to_80_no_drain",
+  "kind": "state",
+  "steps": [
+   {
+    "action": "age_up"
+   }
+  ],
+  "input": {
+   "age": 79
+  },
+  "expected": {
+   "age": 80,
+   "realm": "Fana",
+   "stage": 1,
+   "alive": true,
+   "stats": {
+    "health": 100,
+    "max_health": 100,
+    "qi": 0,
+    "max_qi": 100,
+    "sanity": 100,
+    "strength": 10,
+    "intelligence": 10,
+    "charisma": 10,
+    "wealth": 20
+   },
+   "inventory": []
+  }
+ },
+ {
+  "name": "age_up_to_81_drains",
+  "kind": "state",
+  "steps": [
+   {
+    "action": "age_up"
+   }
+  ],
+  "input": {
+   "age": 80
+  },
+  "expected": {
+   "age": 81,
+   "realm": "Fana",
+   "stage": 1,
+   "alive": true,
+   "stats": {
+    "health": 80,
+    "max_health": 100,
+    "qi": 0,
+    "max_qi": 100,
+    "sanity": 100,
+    "strength": 10,
+    "intelligence": 10,
+    "charisma": 10,
+    "wealth": 20
+   },
+   "inventory": []
+  }
+ },
+ {
+  "name": "choice_arrogant_senior_lawan",
+  "kind": "state",
+  "steps": [
+   {
+    "event": "arrogant_senior",
+    "choice": "lawan"
+   }
+  ],
+  "input": {},
+  "expected": {
+   "age": 16,
+   "realm": "Fana",
+   "stage": 1,
+   "alive": true,
+   "stats": {
+    "health": 90,
+    "max_health": 100,
+    "qi": 0,
+    "max_qi": 100,
+    "sanity": 100,
+    "strength": 15,
+    "intelligence": 10,
+    "charisma": 10,
+    "wealth": 20
+   },
+   "inventory": []
+  }
+ },
+ {
+  "name": "choice_arrogant_senior_hindar",
+  "kind": "state",
+  "steps": [
+   {
+    "event": "arrogant_senior",
+    "choice": "hindar"
+   }
+  ],
+  "input": {},
+  "expected": {
+   "age": 16,
+   "realm": "Fana",
+   "stage": 1,
+   "alive": true,
+   "stats": {
+    "health": 100,
+    "max_health": 100,
+    "qi": 0,
+    "max_qi": 100,
+    "sanity": 98,
+    "strength": 10,
+    "intelligence": 10,
+    "charisma": 5,
+    "wealth": 20
+   },
+   "inventory": []
+  }
+ },
+ {
+  "name": "choice_rusty_sword_ambil",
+  "kind": "state",
+  "steps": [
+   {
+    "event": "rusty_sword",
+    "choice": "ambil"
+   }
+  ],
+  "input": {},
+  "expected": {
+   "age": 16,
+   "realm": "Fana",
+   "stage": 1,
+   "alive": true,
+   "stats": {
+    "health": 100,
+    "max_health": 100,
+    "qi": 0,
+    "max_qi": 100,
+    "sanity": 97,
+    "strength": 12,
+    "intelligence": 10,
+    "charisma": 10,
+    "wealth": 20
+   },
+   "inventory": [
+    "pedang_berkarat"
+   ]
+  }
+ },
+ {
+  "name": "choice_rusty_sword_biarkan",
+  "kind": "state",
+  "steps": [
+   {
+    "event": "rusty_sword",
+    "choice": "biarkan"
+   }
+  ],
+  "input": {},
+  "expected": {
+   "age": 16,
+   "realm": "Fana",
+   "stage": 1,
+   "alive": true,
+   "stats": {
+    "health": 100,
+    "max_health": 100,
+    "qi": 0,
+    "max_qi": 100,
+    "sanity": 101,
+    "strength": 10,
+    "intelligence": 10,
+    "charisma": 10,
+    "wealth": 20
+   },
+   "inventory": []
+  }
+ },
+ {
+  "name": "choice_market_brawl_bela",
+  "kind": "state",
+  "steps": [
+   {
+    "event": "market_brawl",
+    "choice": "bela"
+   }
+  ],
+  "input": {},
+  "expected": {
+   "age": 16,
+   "realm": "Fana",
+   "stage": 1,
+   "alive": true,
+   "stats": {
+    "health": 86,
+    "max_health": 100,
+    "qi": 0,
+    "max_qi": 100,
+    "sanity": 103,
+    "strength": 10,
+    "intelligence": 10,
+    "charisma": 15,
+    "wealth": 20
+   },
+   "inventory": []
+  }
+ },
+ {
+  "name": "choice_market_brawl_lewat",
+  "kind": "state",
+  "steps": [
+   {
+    "event": "market_brawl",
+    "choice": "lewat"
+   }
+  ],
+  "input": {},
+  "expected": {
+   "age": 16,
+   "realm": "Fana",
+   "stage": 1,
+   "alive": true,
+   "stats": {
+    "health": 100,
+    "max_health": 100,
+    "qi": 0,
+    "max_qi": 100,
+    "sanity": 96,
+    "strength": 10,
+    "intelligence": 10,
+    "charisma": 10,
+    "wealth": 25
+   },
+   "inventory": []
+  }
+ },
+ {
+  "name": "choice_karma_child_tolong",
+  "kind": "state",
+  "steps": [
+   {
+    "event": "karma_child",
+    "choice": "tolong"
+   }
+  ],
+  "input": {},
+  "expected": {
+   "age": 16,
+   "realm": "Fana",
+   "stage": 1,
+   "alive": true,
+   "stats": {
+    "health": 92,
+    "max_health": 100,
+    "qi": 0,
+    "max_qi": 100,
+    "sanity": 106,
+    "strength": 10,
+    "intelligence": 10,
+    "charisma": 14,
+    "wealth": 20
+   },
+   "inventory": []
+  }
+ },
+ {
+  "name": "choice_karma_child_lewat",
+  "kind": "state",
+  "steps": [
+   {
+    "event": "karma_child",
+    "choice": "lewat"
+   }
+  ],
+  "input": {},
+  "expected": {
+   "age": 16,
+   "realm": "Fana",
+   "stage": 1,
+   "alive": true,
+   "stats": {
+    "health": 100,
+    "max_health": 100,
+    "qi": 0,
+    "max_qi": 100,
+    "sanity": 94,
+    "strength": 10,
+    "intelligence": 11,
+    "charisma": 10,
+    "wealth": 20
+   },
+   "inventory": []
+  }
+ },
+ {
+  "name": "choice_medicine_garden_petik",
+  "kind": "state",
+  "steps": [
+   {
+    "event": "medicine_garden",
+    "choice": "petik"
+   }
+  ],
+  "input": {},
+  "expected": {
+   "age": 16,
+   "realm": "Fana",
+   "stage": 1,
+   "alive": true,
+   "stats": {
+    "health": 95,
+    "max_health": 100,
+    "qi": 20,
+    "max_qi": 100,
+    "sanity": 100,
+    "strength": 10,
+    "intelligence": 10,
+    "charisma": 10,
+    "wealth": 20
+   },
+   "inventory": [
+    "akar_jiwa_beku"
+   ]
+  }
+ },
+ {
+  "name": "choice_medicine_garden_amati",
+  "kind": "state",
+  "steps": [
+   {
+    "event": "medicine_garden",
+    "choice": "amati"
+   }
+  ],
+  "input": {},
+  "expected": {
+   "age": 16,
+   "realm": "Fana",
+   "stage": 1,
+   "alive": true,
+   "stats": {
+    "health": 100,
+    "max_health": 100,
+    "qi": 0,
+    "max_qi": 100,
+    "sanity": 100,
+    "strength": 10,
+    "intelligence": 13,
+    "charisma": 10,
+    "wealth": 20
+   },
+   "inventory": []
+  }
+ },
+ {
+  "name": "gating_sect_fana",
+  "kind": "list",
+  "probe": "available_events",
+  "input": {
+   "background": "Sect Disciple",
+   "realm": "Fana"
+  },
+  "expected": [
+   "arrogant_senior",
+   "beggar_child",
+   "corpse_loot",
+   "dao_whisper",
+   "duel_challenge",
+   "elder_gift",
+   "ghost_bride",
+   "karma_child",
+   "market_brawl",
+   "medicine_garden",
+   "merchant_pill",
+   "merchant_robbery",
+   "rusty_sword",
+   "sealed_chest",
+   "sect_patrol",
+   "star_fall"
+  ]
+ },
+ {
+  "name": "gating_sect_core_formation",
+  "kind": "list",
+  "probe": "available_events",
+  "input": {
+   "background": "Sect Disciple",
+   "realm": "Core Formation"
+  },
+  "expected": [
+   "arrogant_senior",
+   "beggar_child",
+   "corpse_loot",
+   "dao_whisper",
+   "duel_challenge",
+   "elder_gift",
+   "false_dawn",
+   "ghost_bride",
+   "karma_child",
+   "market_brawl",
+   "medicine_garden",
+   "merchant_pill",
+   "merchant_robbery",
+   "rusty_sword",
+   "sealed_chest",
+   "sect_patrol",
+   "star_fall"
+  ]
+ },
+ {
+  "name": "gating_rogue_fana",
+  "kind": "list",
+  "probe": "available_events",
+  "input": {
+   "background": "Rogue Cultivator",
+   "realm": "Fana"
+  },
+  "expected": [
+   "arrogant_senior",
+   "beggar_child",
+   "corpse_loot",
+   "dao_whisper",
+   "duel_challenge",
+   "ghost_bride",
+   "karma_child",
+   "market_brawl",
+   "medicine_garden",
+   "merchant_pill",
+   "merchant_robbery",
+   "rogue_hunter",
+   "rusty_sword",
+   "sealed_chest",
+   "star_fall"
+  ]
+ },
+ {
+  "name": "gating_rogue_core_formation",
+  "kind": "list",
+  "probe": "available_events",
+  "input": {
+   "background": "Rogue Cultivator",
+   "realm": "Core Formation"
+  },
+  "expected": [
+   "arrogant_senior",
+   "beggar_child",
+   "corpse_loot",
+   "dao_whisper",
+   "duel_challenge",
+   "false_dawn",
+   "ghost_bride",
+   "karma_child",
+   "market_brawl",
+   "medicine_garden",
+   "merchant_pill",
+   "merchant_robbery",
+   "rogue_hunter",
+   "rusty_sword",
+   "sealed_chest",
+   "star_fall"
+  ]
+ }
+]

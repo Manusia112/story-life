@@ -1,0 +1,76 @@
+{
+ "pil_pemulih": {
+  "name": "Pil Pemulih",
+  "kind": "consumable",
+  "price": 20,
+  "effects": {
+   "health": 30
+  },
+  "describe": "+30 Health",
+  "flavour": "Bubuk merah tua berbau besi. Menutup luka, tidak menghapus bekasnya."
+ },
+ "pil_qi": {
+  "name": "Pil Qi",
+  "kind": "consumable",
+  "price": 20,
+  "effects": {
+   "qi": 50
+  },
+  "describe": "+50 Qi",
+  "flavour": "Bening seperti kaca, dingin di telapak tangan. Qi mengalir deras setelahnya."
+ },
+ "pil_penenang": {
+  "name": "Pil Penenang",
+  "kind": "consumable",
+  "price": 20,
+  "effects": {
+   "sanity": 20
+  },
+  "describe": "+20 Sanity",
+  "flavour": "Berbau bunga yang sudah lama mati. Pikiran menjadi diam, mungkin terlalu diam."
+ },
+ "pedang_berkarat": {
+  "name": "Pedang Berkarat",
+  "kind": "material",
+  "price": 8,
+  "effects": {},
+  "describe": "benda mati",
+  "flavour": "Karatnya setebal kulit jari. Sesuatu di dalamnya masih menunggu."
+ },
+ "akar_jiwa_beku": {
+  "name": "Akar Jiwa Beku",
+  "kind": "material",
+  "price": 45,
+  "effects": {},
+  "describe": "ramuan",
+  "flavour": "Akar biru gelap yang tetap dingin meski diletakkan di atas bara."
+ },
+ "pil_putih_sesepuh": {
+  "name": "Pil Putih Sesepuh",
+  "kind": "consumable",
+  "price": 60,
+  "effects": {
+   "qi": 30,
+   "health": 10,
+   "sanity": 3
+  },
+  "describe": "+30 Qi, +10 Health, +3 Sanity",
+  "flavour": "Pil pemberian sesepuh sekte. Rasanya seperti menelan cuaca pagi."
+ },
+ "cincin_berpendar": {
+  "name": "Cincin Berpendar",
+  "kind": "material",
+  "price": 70,
+  "effects": {},
+  "describe": "benda mati",
+  "flavour": "Cincin dari jari orang mati. Berpendar pelan, seperti napas."
+ },
+ "peti_kayu_tua": {
+  "name": "Peti Kayu Tua",
+  "kind": "container",
+  "price": 0,
+  "effects": {},
+  "describe": "peti tersegel",
+  "flavour": "Peti kayu yang dilakban mantra. Segelnya sudah retak."
+ }
+}

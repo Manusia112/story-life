@@ -1,0 +1,161 @@
+name: Build Godot APK (spike)
+
+# Builds the Godot spike into a debug APK on GitHub's runners, because building
+# locally on the phone needs the whole Android toolchain and is slow.
+#
+# Output: the "godot-spike-apk" artifact on the run page, plus a per-run summary.
+# No secrets are required: the export is a debug build signed with Godot's debug key.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "godot_spike/**"
+      - ".github/workflows/build-godot-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "4.2-stable"
+  GODOT_TEMPLATES: "4.2.stable"
+  GODOT_BIN: ${{ github.workspace }}/.ci/godot/Godot_v4.2-stable_linux.x86_64
+  PROJECT_DIR: godot_spike
+
+jobs:
+  build:
+    name: Godot 4.2 → debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Cache Godot binary and export templates
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .ci/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-templates-${{ env.GODOT_TEMPLATES }}
+
+      - name: Download Godot editor and Android export templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p .ci/godot ~/.local/share/godot/export_templates
+          BASE="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          curl -fsSL -o /tmp/godot.zip "${BASE}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d .ci/godot
+          chmod +x ".ci/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+          curl -fsSL -o /tmp/templates.tpz "${BASE}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          mkdir -p /tmp/templates
+          unzip -q /tmp/templates.tpz -d /tmp/templates
+          # the archive unpacks into a versioned folder; Godot expects that folder name
+          mv /tmp/templates/templates/* ~/.local/share/godot/export_templates/${GODOT_TEMPLATES}/
+          ls ~/.local/share/godot/export_templates/${GODOT_TEMPLATES}/ | head
+
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "using SDK at ${SDK}"
+          yes | "${SDK}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "${SDK}/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" "build-tools;34.0.0" "platforms;android-34" > /dev/null
+
+      - name: Point Godot at the SDK and keystore
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.tres <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "${SDK}"
+          export/android/java_sdk_path = "${JAVA_HOME}"
+          export/android/debug_keystore = "${HOME}/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+          if [ ! -f ~/.android/debug.keystore ]; then
+            mkdir -p ~/.android
+            keytool -keyalg RSA -genkeypair -alias androiddebugkey \
+              -keypass android -keystore ~/.android/debug.keystore -storepass android \
+              -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
+          fi
+
+      - name: Import project resources
+        run: |
+          cd "${PROJECT_DIR}"
+          "${GODOT_BIN}" --headless --import . 2>&1 | tail -20
+
+      - name: Headless rule tests
+        run: |
+          cd "${PROJECT_DIR}"
+          "${GODOT_BIN}" --headless --script res://test/test_rules.gd 2>&1 | tee /tmp/rules.log | tail -5
+          grep -q "RESULT: PASS" /tmp/rules.log
+
+      - name: Parity tests against the Python build
+        run: |
+          cd "${PROJECT_DIR}"
+          "${GODOT_BIN}" --headless --script res://test/test_parity.gd 2>&1 | tee /tmp/parity.log | tail -6
+          grep -q "RESULT: PASS" /tmp/parity.log
+
+      - name: Export debug APK
+        run: |
+          set -euo pipefail
+          cd "${PROJECT_DIR}"
+          mkdir -p build
+          "${GODOT_BIN}" --headless --export-debug "Android" build/godot-spike.apk 2>&1 | tee /tmp/export.log | tail -20
+          ls -lh build/godot-spike.apk
+
+      - name: Check the APK contains its data and fonts
+        run: |
+          set -euo pipefail
+          APK="${PROJECT_DIR}/build/godot-spike.apk"
+          python3 - "$APK" <<'PY'
+          import sys, zipfile
+          apk = sys.argv[1]
+          with zipfile.ZipFile(apk) as z:
+              names = z.namelist()
+          required = ["assets/data/events.json", "assets/fonts/prose.dat", "assets/fonts/ui.dat"]
+          missing = [r for r in required if r not in names]
+          if missing:
+              sys.exit("APK is missing: %s" % missing)
+          print("APK payload OK:", len(names), "entries")
+          PY
+          sha256sum "$APK"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-spike-apk
+          path: ${{ env.PROJECT_DIR }}/build/godot-spike.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Godot spike APK"
+            echo ""
+            if [ -f "${PROJECT_DIR}/build/godot-spike.apk" ]; then
+              echo "Size: $(du -h "${PROJECT_DIR}/build/godot-spike.apk" | cut -f1)"
+              echo ""
+              echo "Download: **godot-spike-apk** artifact on this run."
+            else
+              echo "APK was not produced — check the Export step."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

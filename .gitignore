@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 saves/
 *.tmp
+
+# Godot spike build output
+godot_spike/build/
+godot_spike/.godot/

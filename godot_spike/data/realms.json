@@ -1,0 +1,26 @@
+{
+ "Fana": {
+  "stages": 1,
+  "qi_per_stage": 100,
+  "lifespan_bonus": 0,
+  "stage_style": "plain"
+ },
+ "Qi Refining": {
+  "stages": 13,
+  "qi_per_stage": 100,
+  "lifespan_bonus": 20,
+  "stage_style": "layer"
+ },
+ "Foundation Establishment": {
+  "stages": 3,
+  "qi_per_stage": 1000,
+  "lifespan_bonus": 200,
+  "stage_style": "stage"
+ },
+ "Core Formation": {
+  "stages": 3,
+  "qi_per_stage": 5000,
+  "lifespan_bonus": 500,
+  "stage_style": "stage"
+ }
+}
