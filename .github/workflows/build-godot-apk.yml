@@ -99,28 +99,46 @@ jobs:
           fi
 
       - name: Import project resources
+        # `--import` alone can hang on a runner with no display; `--editor --quit`
+        # opens the editor, imports, and exits deterministically. `timeout` is the
+        # backstop so a wedged process fails the job instead of burning 6 hours.
+        timeout-minutes: 8
         run: |
+          set -euo pipefail
           cd "${PROJECT_DIR}"
-          "${GODOT_BIN}" --headless --import . 2>&1 | tail -20
+          timeout 300 "${GODOT_BIN}" --headless --editor --quit --path . 2>&1 | tail -25 || {
+            echo "editor import failed or timed out; falling back to --import"
+            timeout 180 "${GODOT_BIN}" --headless --import . 2>&1 | tail -25
+          }
+          ls -d .godot || true
 
       - name: Headless rule tests
+        timeout-minutes: 5
         run: |
+          set -euo pipefail
           cd "${PROJECT_DIR}"
-          "${GODOT_BIN}" --headless --script res://test/test_rules.gd 2>&1 | tee /tmp/rules.log | tail -5
+          timeout 120 "${GODOT_BIN}" --headless --script res://test/test_rules.gd > /tmp/rules.log 2>&1 || true
+          tail -6 /tmp/rules.log
           grep -q "RESULT: PASS" /tmp/rules.log
 
       - name: Parity tests against the Python build
+        timeout-minutes: 5
         run: |
+          set -euo pipefail
           cd "${PROJECT_DIR}"
-          "${GODOT_BIN}" --headless --script res://test/test_parity.gd 2>&1 | tee /tmp/parity.log | tail -6
+          timeout 120 "${GODOT_BIN}" --headless --script res://test/test_parity.gd > /tmp/parity.log 2>&1 || true
+          tail -8 /tmp/parity.log
           grep -q "RESULT: PASS" /tmp/parity.log
 
       - name: Export debug APK
+        timeout-minutes: 12
         run: |
           set -euo pipefail
           cd "${PROJECT_DIR}"
           mkdir -p build
-          "${GODOT_BIN}" --headless --export-debug "Android" build/godot-spike.apk 2>&1 | tee /tmp/export.log | tail -20
+          timeout 600 "${GODOT_BIN}" --headless --export-debug "Android" build/godot-spike.apk > /tmp/export.log 2>&1 || true
+          tail -25 /tmp/export.log
+          test -f build/godot-spike.apk || { echo "APK not produced"; exit 1; }
           ls -lh build/godot-spike.apk
 
       - name: Check the APK contains its data and fonts
