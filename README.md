@@ -51,6 +51,67 @@ XIANXIA_NO_COLOR=1 python main.py
 XIANXIA_NO_CLEAR=1 python main.py
 ```
 
+## Versi Web (browser HP)
+
+Selain versi CLI, ada UI web lokal yang jauh lebih nyaman di layar HP.
+
+```bash
+python3 run_web.py
+```
+
+Buka di browser HP: `http://localhost:8000`
+
+Kalau HP dan server (Termux di HP yang sama, atau laptop) berbeda perangkat, jalankan server
+dengan host terbuka lalu buka `http://<ip-server>:8000`:
+
+```bash
+python3 run_web.py --host 0.0.0.0 --port 8000
+```
+
+Opsi lain:
+
+```bash
+python3 run_web.py --port 9000                      # ganti port
+XIANXIA_SAVE=/tmp/coba.json python3 run_web.py      # save terpisah untuk percobaan
+```
+
+Versi web dan CLI memakai `save.json` yang sama, jadi progres bisa dilanjutkan di keduanya.
+Server memantau file itu dan memuat ulang kalau diubah dari luar.
+
+### Yang ada di UI web
+
+- **Header** — nama, ranah, umur, root, lokasi.
+- **Bar statistik berwarna** — Health merah, Qi biru, Sanity ungu, Batu Spiritual emas.
+- **Area gambar** — menampilkan `assets/images/events/<id>.png`. Selama gambar belum
+  dirender, area itu memakai gradient CSS bertema tinta, jadi game tetap enak dilihat.
+  Cukup taruh PNG dengan nama sesuai `assets/images/events/prompts.json` dan UI langsung
+  memakainya tanpa perubahan kode.
+- **Log cerita** — prosa event dengan font Merriweather, notifikasi sistem, jatah sekte,
+  dan transaksi pasar dengan gaya berbeda.
+- **Dock bawah** — Meditasi · Aksi Bebas · Umur+ · Buka Tas, tinggi tombol 58 px supaya
+  nyaman disentuh.
+- **Panel geser** — Aksi Bebas (termasuk Beli di Pasar) dan Tas.
+
+Font diambil dari Google Fonts (Merriweather untuk cerita, Inter untuk UI). Tanpa internet,
+font jatuh ke Georgia/system-ui dan game tetap jalan.
+
+### API
+
+| Endpoint | Fungsi |
+|---|---|
+| `GET /api/state` | statistik, inventaris, log, event aktif, isi pasar |
+| `POST /api/new` | mulai karakter baru (`name`, `background`) |
+| `POST /api/action` | aksi dasar (`meditate`, `work`, `study`, `forage`, `train_body`) |
+| `POST /api/age-up` | Umur+ (cek lifespan, jatah sekte, event, karma) |
+| `POST /api/event` | selesaikan event (`choice`) |
+| `POST /api/breakthrough` | coba breakthrough |
+| `POST /api/bag/use` | konsumsi item (`item`) |
+| `POST /api/market/buy` | beli item (`item`) |
+| `GET /media/events/<file>` | gambar event |
+
+Karma tersembunyi tidak pernah dikirim ke browser — dicek oleh test, karena bocor lewat
+`/api/state` akan menghilangkan seluruh makna sistem itu.
+
 ## Menu
 
 ```
@@ -92,7 +153,8 @@ Gelandang tidak mendapat jatah apa pun.
 | Root | Palsu (+5 Qi), Kuning (+15), Mistik (+25), Bumi (+35), Langit (+50), Chaos (+70) |
 | Umur+ | umur +1; melewati lifespan ranah = Health turun drastis, makin parah tiap tahun |
 | Event | 20 event berbobot, 2 pilihan masing-masing; gating latar belakang, ranah, dan karma |
-| Inventaris | daftar id item di save; dikonsumsi satu per satu lewat menu [5] |
+| Inventaris | daftar id item di save; dikonsumsi satu per satu lewat menu [5] / panel Tas |
+| Versi web | `run_web.py`, UI mobile di `web/`, API JSON di `xianxia/web.py` |
 | Karma | tersembunyi, lihat bagian di bawah |
 | Game over | Health 0 (mati) atau Sanity 0 (gila) |
 
@@ -154,9 +216,9 @@ berdasarkan id event, tanpa menebak nama file.
 python -m unittest discover -s tests -t .
 ```
 
-172 test: state, ranah, lifespan, event berbobot, gate breakthrough, item/pasar/inventaris,
-karma tersembunyi, prompt gambar, autosave, dan CLI end-to-end lewat subprocess. Tidak butuh
-`rich`.
+206 test: state, ranah, lifespan, event berbobot, gate breakthrough, item/pasar/inventaris,
+karma tersembunyi, prompt gambar, autosave, CLI end-to-end lewat subprocess, dan API web
+(termasuk penjagaan agar karma tidak bocor ke browser). Tidak butuh `rich`.
 
 ## Struktur
 
@@ -171,9 +233,12 @@ xianxia/game.py            loop aksi, gate breakthrough, jatah sekte, resolve ev
 xianxia/save.py            save.json atomik (temp + fsync + os.replace)
 xianxia/ui.py              warna, separator unicode, bar statistik, clear screen
 xianxia/rng.py             RNG deterministik (seed + counter), weighted pick
+run_web.py                 nyalakan server web lokal
+xianxia/web.py             API JSON + server statis (http.server bawaan)
+web/                       index.html, style.css, app.js
 tools/export_prompts.py    tulis assets/images/**/prompts.json
 assets/images/             tempat gambar event & background
-tests/                     172 test
+tests/                     206 test
 docs/PRD.md                PRD & lore
 ```
 

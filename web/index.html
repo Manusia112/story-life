@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <meta name="theme-color" content="#0d1014">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Xianxia Life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div id="setup" class="screen hidden">
+  <div class="setup-card">
+    <h1 class="logo">Xianxia<span>Life</span></h1>
+    <p class="tagline">Setiap tindakan kecil mengubah arah nasib.</p>
+
+    <label class="field">
+      <span>Nama karakter</span>
+      <input id="setup-name" type="text" maxlength="24" autocomplete="off" placeholder="Wu Jing">
+    </label>
+
+    <div class="field">
+      <span>Latar belakang</span>
+      <div class="radio-row" id="setup-bg">
+        <button class="radio" data-bg="Sect Disciple">
+          <strong>Murid Sekte</strong>
+          <em>Azure Cloud · jatah pil, terikat aturan</em>
+        </button>
+        <button class="radio" data-bg="Rogue Cultivator">
+          <strong>Gelandang</strong>
+          <em>Desa Fajar · bebas, tanpa jaring</em>
+        </button>
+      </div>
+    </div>
+
+    <button id="setup-start" class="btn btn-primary btn-block">Mulai Kehidupan</button>
+  </div>
+</div>
+
+<div id="game" class="screen hidden">
+
+  <header class="topbar">
+    <div class="hero">
+      <div class="hero-main">
+        <span class="hero-name" id="hud-name">—</span>
+        <span class="hero-realm" id="hud-realm">—</span>
+      </div>
+      <div class="hero-sub">
+        <span id="hud-age">—</span>
+        <span class="dot">·</span>
+        <span id="hud-root">—</span>
+        <span class="dot">·</span>
+        <span id="hud-location">—</span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat stat-health">
+        <div class="stat-head"><span>Health</span><b id="hud-health">0/0</b></div>
+        <div class="bar"><i id="bar-health"></i></div>
+      </div>
+      <div class="stat stat-qi">
+        <div class="stat-head"><span>Qi</span><b id="hud-qi">0/0</b></div>
+        <div class="bar"><i id="bar-qi"></i></div>
+      </div>
+      <div class="stat stat-sanity">
+        <div class="stat-head"><span>Sanity</span><b id="hud-sanity">0</b></div>
+        <div class="bar"><i id="bar-sanity"></i></div>
+      </div>
+      <div class="stat stat-wealth">
+        <div class="stat-head"><span>Batu</span><b id="hud-wealth">0</b></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <figure class="art" id="art">
+      <img id="art-img" alt="" hidden>
+      <div class="art-fallback" id="art-fallback">
+        <span id="art-caption">Xianxia Life</span>
+      </div>
+      <figcaption id="art-tag" class="art-tag hidden"></figcaption>
+    </figure>
+
+    <section class="log" id="log" aria-live="polite"></section>
+  </main>
+
+  <section class="choices hidden" id="choices">
+    <h2 class="choices-title">Apa yang kau lakukan?</h2>
+    <div class="choice-list" id="choice-list"></div>
+  </section>
+
+  <nav class="dock" id="dock">
+    <button class="dock-btn" data-act="meditate"><span class="ico">☯</span>Meditasi</button>
+    <button class="dock-btn" data-open="free"><span class="ico">✦</span>Aksi Bebas</button>
+    <button class="dock-btn dock-primary" data-act="age_up"><span class="ico">⏶</span>Umur+</button>
+    <button class="dock-btn" data-open="bag"><span class="ico">◈</span>Buka Tas</button>
+  </nav>
+</div>
+
+<div class="sheet hidden" id="sheet">
+  <div class="sheet-backdrop" data-close="1"></div>
+  <div class="sheet-panel">
+    <div class="sheet-grab"></div>
+    <h2 id="sheet-title">—</h2>
+    <div class="sheet-body" id="sheet-body"></div>
+    <button class="btn btn-ghost btn-block" data-close="1">Tutup</button>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
